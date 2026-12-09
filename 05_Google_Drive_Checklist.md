@@ -20,7 +20,8 @@ UAS_TPS_Kelompok_6/
 │  ├─ Manual_CPM_PERT_Proyek_5.xlsx
 │  └─ Screenshot/
 └─ 05_Source/
-   └─ Source_Code_Rencana.zip
+   ├─ Source_Code_Rencana.zip
+   └─ Deploy_PythonAnywhere.zip
 ```
 
 ## Urutan upload

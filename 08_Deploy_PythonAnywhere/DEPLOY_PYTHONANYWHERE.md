@@ -1,87 +1,104 @@
-# Deploy PythonAnywhere
+# Deploy PythonAnywhere — Kelompok 6 TPS
 
-Panduan ini memakai **PythonAnywhere free tier** untuk link sistem publik.
+Panduan ini sudah disesuaikan untuk akun **marioobe** dan memakai paket
+`03_Aplikasi/Deploy_PythonAnywhere.zip` yang **sudah berisi database live**
+(12 aktivitas, 15 dependensi, 3 skenario: S1 D+3, S2 F+3, S3 H-2).
 
-## 1. Buat akun
+- **URL target:** https://marioobe.pythonanywhere.com
+- **Folder aplikasi:** `/home/marioobe/rencana`
+- **Virtualenv:** `/home/marioobe/.virtualenvs/rencana`
+- **Database:** `/home/marioobe/rencana/instance/project_scheduler.sqlite`
 
-1. Buka https://www.pythonanywhere.com/
-2. Daftar akun gratis.
-3. Catat username, misalnya `kelompok6tps`.
-4. URL aplikasi nanti berbentuk:
+---
+
+## 1. Upload paket deploy
+
+1. Login ke https://www.pythonanywhere.com/
+2. Buka **Files**.
+3. Buat folder `rencana` di `/home/marioobe/` jika belum ada.
+4. Upload `03_Aplikasi/Deploy_PythonAnywhere.zip` ke dalam folder `rencana`.
+
+Isi ZIP sudah lengkap:
 
 ```text
-https://kelompok6tps.pythonanywhere.com
+app/
+data/project_5_golden.json
+instance/project_scheduler.sqlite
+README_DEPLOY.md
+config.py
+requirements.txt
+run.py
+wsgi.py
 ```
 
-## 2. Upload source
+## 2. Ekstrak dan buat virtualenv
 
-1. Dashboard → **Files** → buat folder `rencana`.
-2. Upload `03_Aplikasi/Source_Code_Rencana.zip`.
-3. Buka **Consoles** → **Bash**.
-4. Jalankan:
+Buka **Consoles → Bash**, lalu jalankan:
 
 ```bash
 cd ~/rencana
-unzip Source_Code_Rencana.zip
-# jika zip memiliki folder Source_Code_Rencana, pindahkan isinya:
-# mv Source_Code_Rencana/* . && rmdir Source_Code_Rencana
+unzip -o Deploy_PythonAnywhere.zip
 ls
 ```
 
-Pastikan terlihat `run.py`, `app/`, `requirements.txt`.
+Pastikan terlihat `app`, `run.py`, `requirements.txt`, `instance`, dan `wsgi.py`.
 
-## 3. Virtualenv dan dependency
+Buat virtualenv. Pilih versi Python yang sama dengan pilihan web app nanti
+(contoh di bawah Python 3.10; jika dashboard hanya menyediakan 3.11/3.12,
+ganti angka dan pilihan web app agar sama):
 
 ```bash
 mkvirtualenv --python=/usr/bin/python3.10 rencana
+pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
 Jika `mkvirtualenv` tidak tersedia:
 
 ```bash
-python3 -m venv ~/.virtualenvs/rencana
+python3.10 -m venv ~/.virtualenvs/rencana
 source ~/.virtualenvs/rencana/bin/activate
+pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-## 4. Database
+## 3. Buat web app
 
-Upload `07_DATABASE/project_scheduler.sqlite` ke:
+1. Buka **Web → Add a new web app**.
+2. Pilih **Manual configuration**.
+3. Pilih **Python 3.10** (atau versi yang sama dengan virtualenv).
+4. Isi:
 
-```text
-/home/USERNAME/rencana/instance/project_scheduler.sqlite
-```
+| Bagian | Nilai |
+|---|---|
+| Source code | `/home/marioobe/rencana` |
+| Working directory | `/home/marioobe/rencana` |
+| Virtualenv | `/home/marioobe/.virtualenvs/rencana` |
 
-Buat folder `instance` terlebih dahulu jika belum ada. Database ini sudah berisi 12 aktivitas, 15 dependensi, dan 3 skenario.
+## 4. Konfigurasi WSGI
 
-Alternatif database baru:
+1. Pada halaman web app, klik **WSGI configuration file**.
+2. Hapus seluruh isi default.
+3. Tempel isi `08_Deploy_PythonAnywhere/wsgi.py`.
+4. Ganti `SECRET_KEY` dengan nilai acak, misalnya hasil `python -c "import secrets; print(secrets.token_hex(32))"`.
+5. Pastikan `USERNAME = "marioobe"` dan `PROJECT = "/home/marioobe/rencana"`.
+6. Simpan.
 
-```bash
-python -B tools/seed_project5.py --database instance/project_scheduler.sqlite
-```
+## 5. Static files
 
-## 5. Web app
-
-1. Dashboard → **Web** → **Add a new web app**.
-2. Pilih **Manual configuration** → **Python 3.10**.
-3. Isi **Source code**: `/home/USERNAME/rencana`.
-4. Isi **Virtualenv**: `/home/USERNAME/.virtualenvs/rencana`.
-5. Klik **WSGI configuration file** dan ganti isinya dengan isi `wsgi.py` di folder ini. Ganti `USERNAME` dengan username PythonAnywhere.
-6. Pada bagian **Static files**, tambahkan:
+Pada bagian **Static files**, tambahkan:
 
 | URL | Directory |
 |---|---|
-| `/static/` | `/home/USERNAME/rencana/app/static` |
+| `/static/` | `/home/marioobe/rencana/app/static` |
 
-7. Klik **Reload**.
+## 6. Reload dan uji
 
-## 6. Uji
-
-Buka:
+Klik **Reload**, lalu buka:
 
 ```text
-https://USERNAME.pythonanywhere.com/projects/5
+https://marioobe.pythonanywhere.com/
+https://marioobe.pythonanywhere.com/projects/5
 ```
 
 Uji juga:
@@ -94,11 +111,33 @@ Uji juga:
 - `/projects/5/report`
 - `/projects/5/manual/export.xlsx`
 
-## 7. Catatan
+Yang harus terlihat:
 
-- Jangan upload `.venv` dari Windows; buat virtualenv baru di PythonAnywhere.
+- Proyek #5 dengan 12 aktivitas dan 15 dependensi.
+- Tiga skenario: **S1 D+3**, **S2 F+3**, **S3 H-2**.
+- CPM baseline 37 hari, TE 37,833333, target 40 hari.
+
+## 7. Jika terjadi error
+
+Buka **Web → Log files**:
+
+- Error log: `/var/log/marioobe.pythonanywhere.com.error.log`
+- Server log: `/var/log/marioobe.pythonanywhere.com.server.log`
+
+Penyebab umum:
+
+| Gejala | Perbaikan |
+|---|---|
+| `ModuleNotFoundError: flask` | Virtualenv belum benar; cek path `/home/marioobe/.virtualenvs/rencana` dan ulangi `pip install -r requirements.txt`. |
+| `no such table: projects` | `instance/project_scheduler.sqlite` belum terupload; upload ulang dari ZIP. |
+| `404` di `/projects/5` | Database bukan database live; pastikan memakai ZIP deploy ini. |
+| CSS tidak muncul | Mapping static `/static/` belum ditambahkan. |
+| `DisallowedHost` | Pastikan web app memakai domain `marioobe.pythonanywhere.com`. |
+
+## 8. Catatan
+
+- Jangan upload `.venv` dari Windows; virtualenv dibuat ulang di PythonAnywhere.
 - Jangan set `DEBUG=true` di produksi.
-- Ganti `SECRET_KEY` di WSGI dengan nilai acak.
 - Free tier dapat diakses publik, tetapi ada batas CPU dan tidak mendukung custom domain.
-- Jika database diubah dari web, perubahan tersimpan di disk PythonAnywhere.
+- Perubahan data dari web tersimpan di disk PythonAnywhere.
 - Simpan salinan database di Google Drive sebagai cadangan.

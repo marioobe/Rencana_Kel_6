@@ -1,5 +1,8 @@
 # UAS TPS — Kelompok 6
 
+**Repository:** https://github.com/marioobe/Rencana_Kel_6  
+**Link sistem (setelah deploy):** https://marioobe.pythonanywhere.com
+
 **Mata kuliah:** Teknik Pemodelan dan Simulasi  
 **Kelas:** Semester VD  
 **Dosen:** Dian Grace Ludji, S.Si., M.Si.
@@ -17,7 +20,7 @@
 |---|---|
 | `01_Laporan_Akhir/` | Makalah 5 BAB DOCX + PDF (21 halaman, cover logo Unimor, style template) |
 | `02_Slide/` | Slide PPTX + PDF |
-| `03_Aplikasi/` | Source ZIP + requirements + cara menjalankan |
+| `03_Aplikasi/` | Source ZIP, paket deploy PythonAnywhere (dengan database live), requirements, cara menjalankan |
 | `04_Data_Proyek/` | Data JSON, workbook manual, ekspor CSV/XLSX |
 | `05_Dokumentasi/` | Panduan penggunaan PDF |
 | `06_Video/` | Naskah dan storyboard video |
@@ -30,6 +33,19 @@ File penting di root:
 - `00_Link_Sistem_dan_Video.pdf` — isi link sistem/video setelah tersedia.
 - `05_Google_Drive_Checklist.md` — langkah upload dan sharing Drive.
 - `HIDUPKAN_SERVER.bat` dan `MATIKAN_SERVER.bat` — start/stop server lokal.
+- `03_Aplikasi/Deploy_PythonAnywhere.zip` — paket siap upload ke PythonAnywhere,
+  sudah berisi database Proyek #5 + 3 skenario.
+
+## Menjalankan lokal
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -B run.py
+```
+
+Buka `http://127.0.0.1:5001`. Jika database belum ada, ekstrak
+`instance/project_scheduler.sqlite` dari `03_Aplikasi/Deploy_PythonAnywhere.zip`.
 
 ## Angka acuan
 
@@ -41,6 +57,7 @@ File penting di root:
 
 ## Catatan
 
-- Nama program studi/fakultas pada cover masih placeholder; edit di DOCX/PPTX.
-- Link sistem dan video masih placeholder; isi setelah deploy dan rekaman.
+- Cover laporan sudah memakai Program Studi Teknologi Informasi, Fakultas Pertanian, Sains dan Kesehatan, Universitas Timor.
+- Link sistem dan video masih placeholder sampai deploy dan rekaman selesai.
 - Source code di ZIP tidak menyertakan `.venv`; instal dependency dari `requirements.txt`.
+- Panduan deploy: `08_Deploy_PythonAnywhere/DEPLOY_PYTHONANYWHERE.md`.

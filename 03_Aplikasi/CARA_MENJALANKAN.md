@@ -1,14 +1,38 @@
 # Cara Menjalankan dan Mematikan Server
 
-## Lokasi proyek asal
+Panduan ini berlaku untuk repo yang sudah di-clone:
 
 ```text
-D:\Kuliah Semester 5\Teknik Pemodelan dan Simulasi\materi\UAS
+https://github.com/marioobe/Rencana_Kel_6
+```
+
+## Prasyarat
+
+- Python 3.10 atau lebih baru.
+- Git (opsional, untuk clone).
+
+## Instalasi pertama
+
+Dari root repo:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Linux/macOS:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
 ```
 
 ## Menghidupkan server
 
-### Cara 1 — klik file
+### Cara 1 — klik file (Windows)
 
 Klik dua kali:
 
@@ -22,11 +46,18 @@ Lalu buka:
 http://127.0.0.1:5001
 ```
 
-### Cara 2 — PowerShell
+### Cara 2 — terminal
+
+Windows:
 
 ```powershell
-cd "D:\Kuliah Semester 5\Teknik Pemodelan dan Simulasi\materi\UAS"
 .\.venv\Scripts\python.exe -B run.py
+```
+
+Linux/macOS:
+
+```bash
+.venv/bin/python -B run.py
 ```
 
 Buka `http://127.0.0.1:5001`.
@@ -35,21 +66,17 @@ Buka `http://127.0.0.1:5001`.
 
 ### Jika terminal masih terbuka
 
-Tekan:
-
-```text
-Ctrl + C
-```
+Tekan `Ctrl + C`.
 
 ### Jika terminal sudah ditutup
 
-Klik dua kali:
+Windows:
 
 ```text
 MATIKAN_SERVER.bat
 ```
 
-Atau jalankan:
+Atau:
 
 ```powershell
 Get-NetTCPConnection -LocalPort 5001 -State Listen -ErrorAction SilentlyContinue |
@@ -58,7 +85,7 @@ Get-NetTCPConnection -LocalPort 5001 -State Listen -ErrorAction SilentlyContinue
 
 ## Jika port 5001 sedang dipakai
 
-Matikan proses lama terlebih dahulu, lalu jalankan ulang. Atau gunakan port lain:
+Matikan proses lama, lalu jalankan ulang. Atau gunakan port lain:
 
 ```powershell
 $env:PORT = "5005"
@@ -69,17 +96,34 @@ Buka `http://127.0.0.1:5005`.
 
 ## Database
 
-Database yang dipakai:
+Database default:
 
 ```text
-instance\project_scheduler.sqlite
+instance/project_scheduler.sqlite
 ```
 
-Mematikan server **tidak menghapus** data. Jangan menghapus atau mengganti file database kecuali sedang melakukan restore dari `07_DATABASE`.
+Jika file belum ada, aplikasi membuat database baru dan mengisi satu proyek contoh.
+Untuk memakai data **Proyek #5 + 3 skenario** (S1 D+3, S2 F+3, S3 H-2), ambil
+database dari paket deploy:
+
+```text
+03_Aplikasi/Deploy_PythonAnywhere.zip
+```
+
+Ekstrak `instance/project_scheduler.sqlite` ke folder `instance/` di root repo,
+lalu jalankan ulang server. Database ini berisi:
+
+- 1 proyek (Proyek #5)
+- 12 aktivitas
+- 15 dependensi
+- 3 skenario
+
+Mematikan server **tidak menghapus** data. Jangan mengganti database kecuali
+sedang melakukan restore dari cadangan.
 
 ## Jika `.venv` tidak ditemukan
 
-Di folder proyek asal:
+Buat ulang dari root repo:
 
 ```powershell
 python -m venv .venv
@@ -89,6 +133,7 @@ python -m venv .venv
 
 ## Catatan
 
-- `HIDUPKAN_SERVER.bat` dan `MATIKAN_SERVER.bat` mengandalkan posisi folder konsultasi di dalam folder proyek asal.
-- Jika folder konsultasi dipindahkan, jalankan server dari folder proyek asal menggunakan perintah PowerShell di atas.
+- `HIDUPKAN_SERVER.bat` mencari `.venv` di root repo; jika tidak ada, ia mencoba
+  folder induk (kondisi workspace pengembangan).
 - Data skenario dan baseline tersimpan di SQLite, bukan di folder source.
+- Untuk link publik, gunakan panduan `08_Deploy_PythonAnywhere/DEPLOY_PYTHONANYWHERE.md`.

@@ -19,5 +19,5 @@
 
 1. Buka link sistem di browser.
 2. Putar video dari Google Drive.
-3. Jika link sistem belum aktif, gunakan video demonstrasi dan panduan `CARA_MENJALANKAN_SERVER.md`.
+3. Jika link sistem belum aktif, gunakan video demonstrasi dan panduan `03_Aplikasi/CARA_MENJALANKAN.md`.
 4. Pastikan folder Drive dibagikan sebagai **Anyone with the link — Viewer**.
