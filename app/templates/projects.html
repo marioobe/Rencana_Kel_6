@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">RUANG KERJA</div><h1>Daftar proyek</h1><p class="subheading">Kelola proyek penjadwalan dan buka kembali analisis tersimpan.</p><div class="meta-chips"><span class="meta-chip">{{ projects|length }} proyek</span><span class="meta-chip">SQLite lokal</span></div></div>
+  <a class="btn btn-primary" href="{{ url_for('main.project_new') }}">{{ icon("plus", 16) }} Proyek baru</a>
+</div>
+{% if projects %}
+<div class="table-toolbar">
+  <div class="search-field">
+    <label class="visually-hidden" for="project-search">Cari proyek</label>
+    <input class="form-control" id="project-search" type="search" placeholder="Cari nama proyek atau kasus studi…" data-project-search>
+  </div>
+</div>
+<p class="form-hint mb-2" data-project-search-status aria-live="polite"></p>
+<div class="project-grid">
+  {% for item in projects %}
+  <article class="project-card" data-project-search-text="{{ (item.name ~ ' ' ~ (item.case_study or '') ~ ' ' ~ (item.description or ''))|lower }}">
+    <div class="card-topline"><span class="project-icon">{{ item.name[:1]|upper }}</span><span class="tag tag-soft">{{ item.activity_count }} aktivitas</span></div>
+    <h2>{{ item.name }}</h2>
+    <p>{{ item.description or "Belum ada deskripsi proyek." }}</p>
+    <div class="project-card-meta">{{ item.case_study or "Studi penjadwalan akademik" }}<br>ID #{{ item.id }} · {{ unit_of(item) }} · {{ duration_basis_label(item) }}<br>{{ item.start_date or "mulai belum diisi" }} → {{ item.target_date or "target belum diisi" }}</div>
+    <div class="project-actions">
+      <a class="btn btn-primary btn-sm" href="{{ url_for('main.project_dashboard', project_id=item.id) }}">Buka proyek <span>→</span></a>
+      <form method="post" action="{{ url_for('main.project_duplicate', project_id=item.id) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-light btn-sm" type="submit" title="Buat salinan proyek">Duplikasi</button>
+      </form>
+      <a class="icon-button" href="{{ url_for('main.project_edit', project_id=item.id) }}" aria-label="Ubah proyek">{{ icon("settings", 16) }}</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<section class="empty-state"><div class="empty-icon">{{ icon("plus", 20) }}</div><h2>Mulai dari proyek pertama</h2><p>Buat proyek baru, lalu isi aktivitas, durasi CPM, dan estimasi PERT. Setelah itu analisis CPM, PERT, Gantt, dan skenario dapat dijalankan.</p><a class="btn btn-primary" href="{{ url_for('main.project_new') }}">Buat proyek</a></section>
+{% endif %}
+{% endblock %}

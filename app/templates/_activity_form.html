@@ -1,0 +1,25 @@
+<form method="post" action="{{ url_for('main.activity_edit', project_id=project.id, activity_id=edit_activity.id) if edit_activity else url_for('main.activity_list', project_id=project.id) }}">
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+  <div class="form-section-title"><span>01</span><div><strong>Identitas aktivitas</strong><small>Gunakan ID singkat agar mudah dikenali di diagram.</small></div></div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-3"><label class="form-label" for="activity_code">ID aktivitas <span class="required">*</span></label><input class="form-control" id="activity_code" name="activity_code" required maxlength="12" value="{{ request.form.get('activity_code', edit_activity.activity_code if edit_activity else '') }}" placeholder="Mis. A"></div>
+    <div class="col-md-9"><label class="form-label" for="activity_name">Nama aktivitas <span class="required">*</span></label><input class="form-control" id="activity_name" name="name" required maxlength="180" value="{{ request.form.get('name', edit_activity.name if edit_activity else '') }}" placeholder="Nama pekerjaan"></div>
+    <div class="col-12"><label class="form-label" for="activity_description">Deskripsi <span class="optional">Opsional</span></label><textarea class="form-control" id="activity_description" name="description" rows="2">{{ request.form.get('description', edit_activity.description if edit_activity else '') }}</textarea></div>
+  </div>
+  <div class="form-section-title"><span>02</span><div><strong>Durasi dan estimasi PERT</strong><small>CPM memakai satu durasi pasti; PERT memakai tiga estimasi.</small></div></div>
+  <div class="row g-3 mb-2">
+    <div class="col-md-3"><label class="form-label" for="cpm_duration">Durasi CPM</label><div class="input-group"><input class="form-control" id="cpm_duration" type="number" min="0" step="any" name="cpm_duration" required value="{{ request.form.get('cpm_duration', edit_activity.cpm_duration if edit_activity else '') }}"><span class="input-group-text">{{ unit_of(project) }}</span></div><div class="form-hint">0 {{ unit_of(project) }} boleh untuk milestone.</div></div>
+    <div class="col-md-3"><label class="form-label" for="optimistic_a">Optimistis (a)</label><div class="input-group"><input class="form-control" id="optimistic_a" type="number" min="0" step="any" name="optimistic_a" required value="{{ request.form.get('optimistic_a', edit_activity.optimistic_a if edit_activity else '') }}"><span class="input-group-text">{{ unit_of(project) }}</span></div><div class="form-hint">Skenario tercepat.</div></div>
+    <div class="col-md-3"><label class="form-label" for="most_likely_m">Paling mungkin (m)</label><div class="input-group"><input class="form-control" id="most_likely_m" type="number" min="0" step="any" name="most_likely_m" required value="{{ request.form.get('most_likely_m', edit_activity.most_likely_m if edit_activity else '') }}"><span class="input-group-text">{{ unit_of(project) }}</span></div><div class="form-hint">Perkiraan paling realistis.</div></div>
+    <div class="col-md-3"><label class="form-label" for="pessimistic_b">Pesimistis (b)</label><div class="input-group"><input class="form-control" id="pessimistic_b" type="number" min="0" step="any" name="pessimistic_b" required value="{{ request.form.get('pessimistic_b', edit_activity.pessimistic_b if edit_activity else '') }}"><span class="input-group-text">{{ unit_of(project) }}</span></div><div class="form-hint">Skenario terlama.</div></div>
+  </div>
+  <p class="form-hint mb-4"><strong>Aturan:</strong> 0 ≤ a ≤ m ≤ b. Nilai yang tidak memenuhi aturan akan ditolak saat disimpan.</p>
+  <div class="form-section-title"><span>03</span><div><strong>Ketergantungan</strong><small>Relasi Finish-to-Start tanpa jeda. Pilih semua predecessor yang harus selesai.</small></div></div>
+  {% set selected = request.form.getlist('predecessors') if request.method == 'POST' else (edit_activity.predecessors if edit_activity else []) %}
+  <div class="mb-4"><label class="form-label" for="predecessors">Predecessor</label><select class="form-select predecessor-select" id="predecessors" name="predecessors" multiple size="5">
+    {% for a in activities %}{% if not edit_activity or a.id != edit_activity.id %}
+    <option value="{{ a.activity_code }}" {% if a.activity_code in selected %}selected{% endif %}>{{ a.activity_code }} — {{ a.name }}</option>
+    {% endif %}{% endfor %}
+  </select><div class="form-hint">Windows: tahan Ctrl untuk memilih beberapa aktivitas. Aktivitas awal boleh tanpa predecessor.</div></div>
+  <div class="form-actions"><a class="btn btn-light" href="{{ url_for('main.activity_list', project_id=project.id) }}">Batal</a><button class="btn btn-primary" type="submit">{{ "Simpan perubahan" if edit_activity else "Tambah aktivitas" }}</button></div>
+</form>

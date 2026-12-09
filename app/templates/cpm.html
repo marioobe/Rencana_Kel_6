@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+{% if scenario_warning %}
+<div class="alert alert-warning" role="alert">{{ scenario_warning }}{% if scenario_detail_url %} <a href="{{ scenario_detail_url }}">Buka detail skenario →</a>{% endif %}</div>
+{% endif %}
+<div class="page-heading"><div><div class="eyebrow">ANALISIS JADWAL · CPM</div><h1>Jalur kritis &amp; perhitungan CPM</h1><p class="subheading">Forward pass dan backward pass dihitung dari graf predecessor; waktu ke-0 adalah awal proyek. Diagram AON tersedia di halaman Jaringan proyek.</p><div class="meta-chips"><span class="meta-chip">Durasi {{ "%.0f"|format(cpm.duration) }} {{ unit_of(project) }}</span><span class="meta-chip">{{ cpm.critical_activities|length }} aktivitas kritis</span><span class="meta-chip">{{ cpm.critical_paths|length }} jalur kritis</span></div></div><div class="heading-actions"><span class="metric-pill">Durasi proyek <strong>{{ "%.0f"|format(cpm.duration) }} {{ unit_of(project) }}</strong></span><a class="btn btn-light" href="{{ url_for('main.network_page', project_id=project.id) }}">Jaringan proyek →</a><a class="btn btn-light" href="{{ url_for('main.gantt_page', project_id=project.id) }}">Lihat Gantt →</a><a class="btn btn-light" href="{{ url_for('main.manual_export_xlsx', project_id=project.id) }}">Manual Excel</a></div></div>
+<section class="panel formula-panel"><div class="formula-title"><span class="formula-icon">ƒx</span><div><strong>Rumus CPM</strong><small>Durasi deterministik: cpm_duration · Relasi Finish-to-Start (FS)</small></div></div><div class="formula-items"><span><b>ES</b> = max(EF predecessor)</span><span><b>EF</b> = ES + durasi</span><span><b>LF</b> = min(LS successor)</span><span><b>LS</b> = LF − durasi</span><span><b>Slack</b> = LS − ES</span></div><p class="form-hint mb-0">Forward pass berjalan sesuai topological sort. Backward pass dimulai dari aktivitas terminal dengan LF = durasi proyek.</p></section>
+<section class="panel mt-4"><div class="panel-heading"><div><h2>Tabel perhitungan CPM</h2><p>Slack nol menunjukkan aktivitas kritis.</p></div></div>
+{% if activities %}<div class="table-responsive"><table class="table data-table cpm-table"><thead><tr><th>ID</th><th>Aktivitas</th><th>Durasi</th><th>ES</th><th>EF</th><th>LS</th><th>LF</th><th>Slack</th><th>Status</th></tr></thead><tbody>
+{% for a in activities %}{% set t=cpm.timings[a.activity_code] %}<tr class="{{ 'critical-row' if t.slack == 0 else '' }}"><td><span class="code-chip">{{ a.activity_code }}</span></td><td class="activity-name">{{ a.name }}</td><td>{{ "%.2f"|format(a.cpm_duration) }}</td><td>{{ "%.2f"|format(t.es) }}</td><td>{{ "%.2f"|format(t.ef) }}</td><td>{{ "%.2f"|format(t.ls) }}</td><td>{{ "%.2f"|format(t.lf) }}</td><td><strong>{{ "%.2f"|format(t.slack) }}</strong></td><td>{% if t.slack == 0 %}<span class="status-critical">Kritis</span>{% else %}<span class="status-normal">Nonkritis</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="critical-paths-footer"><strong>Semua jalur kritis ({{ cpm.critical_path_details|length }})</strong>{% for path in cpm.critical_path_details %}<div><span class="path-label-inline">JALUR {{ loop.index }}</span>{% for code in path.activities %}<span class="code-chip">{{ code }}</span>{% if not loop.last %}<span class="path-arrow">→</span>{% endif %}{% endfor %}<span class="path-duration">= {{ "%.2f"|format(path.duration) }} {{ unit_of(project) }}</span></div>{% else %}<p>Tidak ada jalur kritis untuk data yang tersedia.</p>{% endfor %}{% if cpm.critical_path_details %}<p class="path-verification">Terverifikasi: jumlah durasi setiap jalur kritis = {{ "%.2f"|format(cpm.duration) }} {{ unit_of(project) }}, sama dengan durasi total proyek.</p>{% endif %}</div>
+{% else %}<div class="empty-inline">Belum ada aktivitas untuk dianalisis.</div>{% endif %}
+</section>
+<section class="panel mt-4 calculation-audit">
+  <div class="panel-heading">
+    <div><h2>Uraian perhitungan manual CPM</h2><p>Substitusi di bawah dibentuk dari durasi dan dependensi tersimpan, bukan angka contoh yang ditanam di template.</p></div>
+    <span class="tag tag-soft">{{ manual_steps|length }} langkah aktivitas</span>
+  </div>
+  <div class="audit-intro">
+    <strong>Forward pass</strong>: ES aktivitas awal = 0; ES aktivitas lain = nilai EF terbesar seluruh predecessor; EF = ES + durasi.
+    <strong>Backward pass</strong>: LF terminal = durasi proyek; LF aktivitas lain = nilai LS terkecil seluruh successor; LS = LF − durasi.
+    <strong>Slack</strong> = LS − ES; slack 0 berarti kritis.
+  </div>
+  {% for step in manual_steps %}
+  <details class="calculation-step">
+    <summary>
+      <span class="code-chip">{{ step.code }}</span>
+      <span class="calculation-title">{{ step.name }}</span>
+      <span class="calculation-result">ES {{ "%.2f"|format(step.es) }} · EF {{ "%.2f"|format(step.ef) }} · LS {{ "%.2f"|format(step.ls) }} · LF {{ "%.2f"|format(step.lf) }}</span>
+      {% if step.critical %}<span class="status-critical">Kritis</span>{% else %}<span class="status-normal">Slack {{ "%.2f"|format(step.slack) }}</span>{% endif %}
+    </summary>
+    <div class="calculation-body">
+      <div><span class="audit-label">FORWARD PASS · EARLY START</span><code>{{ step.forward_es_formula }}</code></div>
+      <div><span class="audit-label">FORWARD PASS · EARLY FINISH</span><code>{{ step.forward_ef_formula }}</code></div>
+      <div><span class="audit-label">BACKWARD PASS · LATE FINISH</span><code>{{ step.backward_lf_formula }}</code></div>
+      <div><span class="audit-label">BACKWARD PASS · LATE START</span><code>{{ step.backward_ls_formula }}</code></div>
+      <div><span class="audit-label">FLOAT / SLACK</span><code>{{ step.slack_formula }}</code></div>
+    </div>
+  </details>
+  {% else %}<div class="empty-inline">Belum ada aktivitas untuk dihitung.</div>{% endfor %}
+  <div class="critical-paths-footer audit-critical-summary">
+    <strong>Jalur kritis yang dihitung ({{ cpm.critical_path_details|length }}) — durasi total {{ "%.3f"|format(cpm.duration) }} {{ unit_of(project) }}</strong>
+    {% for path in cpm.critical_path_details %}<div>Jalur {{ loop.index }}: {{ path.activities|join(" → ") }} — {{ "%.3f"|format(path.duration) }} {{ unit_of(project) }}</div>{% else %}<div>Tidak ada jalur kritis.</div>{% endfor %}
+  </div>
+</section>
+{% endblock %}

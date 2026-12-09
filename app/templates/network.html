@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">VISUALISASI GRAF · AON</div><h1>Jaringan proyek</h1><p class="subheading">Seluruh aktivitas dan dependensi ditampilkan sebagai graf Activity on Node; jalur kritis ditandai merah.</p><div class="meta-chips"><span class="meta-chip">{{ activities|length }} aktivitas</span><span class="meta-chip">{{ cpm.critical_paths|length }} jalur kritis</span><span class="meta-chip">Durasi {{ "%.2f"|format(cpm.duration) }} {{ unit_of(project) }}</span></div></div>
+  <div class="heading-actions"><a class="btn btn-light" href="{{ url_for('main.cpm_page', project_id=project.id) }}">Tabel CPM</a><a class="btn btn-primary" href="{{ url_for('main.gantt_page', project_id=project.id) }}">Gantt Chart →</a></div>
+</div>
+{% include "_network_diagram.html" %}
+<section class="panel mt-4"><div class="panel-heading"><div><h2>Jalur kritis</h2><p>{{ cpm.critical_path_details|length }} jalur dengan durasi total {{ "%.2f"|format(cpm.duration) }} {{ unit_of(project) }}.</p></div><a class="text-link" href="{{ url_for('main.cpm_page', project_id=project.id) }}">Lihat perhitungan →</a></div>
+{% for path in cpm.critical_path_details %}<div class="critical-path"><span class="path-number">{{ "%02d"|format(loop.index) }}</span><div><div class="path-label">JALUR KRITIS {{ loop.index }}</div><div class="path-codes">{% for code in path.activities %}<span>{{ code }}</span>{% if not loop.last %}<i>→</i>{% endif %}{% endfor %}</div></div><span class="path-days">{{ "%.2f"|format(path.duration) }} {{ unit_of(project) }}</span></div>{% else %}<div class="empty-inline">Belum ada jalur kritis.</div>{% endfor %}
+{% if cpm.critical_path_details %}<p class="path-verification">Terverifikasi: jumlah durasi setiap jalur kritis = {{ "%.2f"|format(cpm.duration) }} {{ unit_of(project) }}, sama dengan durasi total proyek.</p>{% endif %}
+</section>
+{% endblock %}

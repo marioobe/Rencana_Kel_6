@@ -1,0 +1,47 @@
+{% macro gantt_chart(activities, cpm, project, max_days, label, target=None) %}
+{% set span = max_days if max_days and max_days > 0 else 1 %}
+{% set step = 1 if span <= 10 else (2 if span <= 24 else 5) %}
+{% set last_tick = (span|int // step) * step %}
+{% set has_tail = last_tick != span %}
+<div class="gantt-chart-block">
+  <div class="gantt-chart-head"><strong>{{ label }}</strong><div class="legend"><span><i class="legend-bar critical"></i>Kritis</span><span><i class="legend-bar normal"></i>Nonkritis</span></div></div>
+  <div class="gantt-scroll"><div class="gantt-chart">
+    <div class="gantt-head">
+      <div class="gantt-name-head">Aktivitas</div>
+      <div class="gantt-timeline-head"><div class="tick-labels">{% for day in range(0, last_tick + 1, step) %}<span style="left: {{ (day / span * 100)|round(2) }}%">{{ day }}</span>{% endfor %}{% if has_tail %}<span class="tick-end" style="left: 100%">{{ "%g"|format(span) }}</span>{% endif %}</div></div>
+    </div>
+    {% for a in activities %}{% set t=cpm.timings[a.activity_code] %}{% set is_critical=t.slack == 0 %}{% set tooltip=a.activity_code ~ " — " ~ a.name ~ " | Durasi " ~ ("%.2f"|format(a.cpm_duration)) ~ " " ~ unit_of(project) ~ " | ES " ~ ("%.2f"|format(t.es)) ~ " | EF " ~ ("%.2f"|format(t.ef)) ~ " | Slack " ~ ("%.2f"|format(t.slack)) ~ " | " ~ ("Kritis" if is_critical else "Nonkritis") %}
+    <div class="gantt-row" data-critical="{{ 'critical' if is_critical else 'normal' }}">
+      <div class="gantt-name"><span class="code-chip">{{ a.activity_code }}</span><span title="{{ a.name }}">{{ a.name }}</span><span class="gantt-status">{{ "Kritis" if is_critical else "Nonkritis" }}</span></div>
+      <div class="gantt-track">
+        <div class="gantt-gridlines" aria-hidden="true">{% for day in range(0, last_tick + 1, step) %}<i style="left: {{ (day / span * 100)|round(2) }}%"></i>{% endfor %}{% if has_tail %}<i style="left: 100%"></i>{% endif %}</div>
+        <div class="gantt-bar {{ 'bar-critical' if is_critical else 'bar-normal' }}" style="left: {{ (t.es / span * 100)|round(3) }}%; width: {{ (((t.ef - t.es) / span * 100)|round(3)) if t.ef > t.es else 0.6 }}%" title="{{ tooltip }}" role="img" aria-label="{{ tooltip }}"><span>{{ a.activity_code }}</span></div>
+        {% if target is not none and target <= span %}<div class="gantt-target" style="left: {{ (target / span * 100)|round(3) }}%" title="Target {{ '%g'|format(target) }} {{ unit_of(project) }}"></div>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+    <div class="gantt-axis"><div></div><div class="axis-line"><span>Waktu ke-0</span><span>Waktu ke-{{ "%g"|format(span) }}</span></div></div>
+  </div></div>
+</div>
+{% endmacro %}
+
+{% macro report_gantt(activities, cpm, project, max_days, label, target=None, mode='es') %}
+{% set span = max_days if max_days and max_days > 0 else 1 %}
+{% set step = 1 if span <= 10 else (2 if span <= 24 else 5) %}
+{% set last_tick = (span|int // step) * step %}
+{% set has_tail = last_tick != span %}
+<div class="report-gantt-block">
+  <p class="report-gantt-title"><strong>{{ label }}</strong> <span class="report-caption">{{ "LS–LF" if mode == "ls" else "ES–EF" }} · skala 0–{{ "%g"|format(span) }} {{ unit_of(project) }}</span></p>
+  <div class="report-gantt">
+    <div class="report-gantt-scale"><span></span><div class="report-gantt-ticks">{% for day in range(0, last_tick + 1, step) %}<span style="left:{{ (day / span * 100)|round(2) }}%">{{ day }}</span>{% endfor %}{% if has_tail %}<span class="tick-end" style="left:100%">{{ "%g"|format(span) }}</span>{% endif %}</div><span></span></div>
+    {% for a in activities %}{% set t=cpm.timings[a.activity_code] %}{% set start = t.ls if mode == "ls" else t.es %}{% set finish = t.lf if mode == "ls" else t.ef %}
+    <div class="report-gantt-row">
+      <span>{{ a.activity_code }} · {{ a.name }}</span>
+      <div class="report-gantt-track">{% for day in range(0, last_tick + 1, step) %}<span class="report-gantt-grid" style="left:{{ (day / span * 100)|round(2) }}%"></span>{% endfor %}{% if has_tail %}<span class="report-gantt-grid" style="left:100%"></span>{% endif %}<i class="{{ 'report-critical' if t.slack == 0 else '' }}" style="left:{{ (start / span * 100)|round(2) }}%;width:{{ (((finish-start) / span * 100)|round(2)) if finish > start else 0.6 }}%"></i>{% if target is not none and target <= span %}<span class="report-gantt-target" style="left:{{ (target / span * 100)|round(2) }}%" title="Target {{ '%g'|format(target) }} {{ unit_of(project) }}"></span>{% endif %}</div>
+      <b>{{ "%.0f"|format(start) }}–{{ "%.0f"|format(finish) }}</b>
+    </div>
+    {% endfor %}
+    <div class="report-gantt-legend"><span><i class="report-critical"></i>Kritis</span><span><i></i>Nonkritis</span></div>
+  </div>
+</div>
+{% endmacro %}

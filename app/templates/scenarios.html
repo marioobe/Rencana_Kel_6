@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">SIMULASI JADWAL · DAFTAR</div>
+    <h1>Daftar skenario</h1>
+    <p class="subheading">Semua skenario tersimpan ditampilkan, termasuk duplikat. Baseline tidak pernah diubah oleh skenario.</p>
+    <div class="meta-chips">
+      <span class="meta-chip">{{ scenario_rows|length }} skenario tersimpan</span>
+      <span class="meta-chip">{{ scenario_rows|selectattr('duplicate_of')|list|length }} baris duplikat</span>
+    </div>
+  </div>
+  <div class="heading-actions">
+    <a class="btn btn-primary" href="{{ url_for('main.scenario_new', project_id=project.id) }}">＋ Buat skenario</a>
+    <a class="btn btn-light" href="{{ url_for('main.project_dashboard', project_id=project.id) }}">← Dashboard</a>
+  </div>
+</div>
+
+{% if scenario_rows %}
+<div class="row g-3 scenario-grid">
+  {% for item in scenario_rows %}
+  {% set scenario = item.scenario %}
+  <div class="col-12 col-md-6 col-xxl-4">
+    <article class="panel scenario-card h-100">
+      <div class="panel-heading">
+        <div>
+          <h2>{{ scenario.name }}</h2>
+          <p>{{ scenario.description or "Skenario perubahan durasi" }}</p>
+        </div>
+        {% if item.duplicate_of %}
+        <span class="tag tag-soft duplicate-badge">Duplikat #{{ item.duplicate_of }}</span>
+        {% endif %}
+      </div>
+      <div class="scenario-card-metrics">
+        <div><span>CPM</span><strong>{{ "%.2f"|format(item.cpm.duration) }} {{ unit_of(project) }}</strong></div>
+        <div><span>Aktivitas kritis</span><strong>{{ item.critical_count }}</strong></div>
+        <div><span>Selesai CPM</span><strong>{{ item.finish_date or "—" }}</strong></div>
+      </div>
+      <div class="scenario-card-actions">
+        <a class="btn btn-light btn-sm" href="{{ url_for('main.scenario_detail', project_id=project.id, scenario_id=scenario.id) }}">Lihat</a>
+        <a class="btn btn-light btn-sm" href="{{ url_for('main.scenario_detail', project_id=project.id, scenario_id=scenario.id) }}#edit-identitas">Edit</a>
+        <form method="post" action="{{ url_for('main.scenario_delete', project_id=project.id, scenario_id=scenario.id) }}" data-confirm="Hapus skenario {{ scenario.name }}? Baseline tidak akan berubah.">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-danger btn-sm" type="submit">Hapus</button>
+        </form>
+      </div>
+    </article>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<section class="panel">
+  <div class="empty-inline">
+    Belum ada skenario. <a class="text-link" href="{{ url_for('main.scenario_new', project_id=project.id) }}">Buat skenario pertama →</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% macro report_aon(diagram, project, label, marker_id="") %}
+{% set marker = marker_id if marker_id else label|replace(' ', '-')|replace('/', '-') %}
+<div class="report-aon">
+  <p class="report-gantt-title"><strong>{{ label }}</strong> <span class="report-caption">{{ diagram.nodes|length }} simpul · {{ diagram.edges|length }} panah · {{ diagram.nodes|selectattr('critical')|list|length }} simpul kritis</span></p>
+  {% if diagram.nodes %}
+  <div class="report-aon-scroll">
+    <svg class="network-svg report-aon-svg" width="{{ diagram.width }}" height="{{ diagram.height }}" style="--network-width: {{ diagram.width }}px; --network-height: {{ diagram.height }}px" viewBox="0 0 {{ diagram.width }} {{ diagram.height }}" role="img" aria-label="Diagram AON {{ label }}">
+      <title>Diagram AON {{ label }}</title>
+      <desc>Graf Activity on Node untuk {{ label }}: {{ diagram.nodes|length }} aktivitas, {{ diagram.edges|length }} dependensi Finish-to-Start. Simpul merah menandai aktivitas kritis.</desc>
+      <defs>
+        <marker id="arrow-{{ marker }}" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#5a5a5a"/></marker>
+        <marker id="arrow-critical-{{ marker }}" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#f16b6b"/></marker>
+      </defs>
+      {% for edge in diagram.edges %}<path d="M {{ edge.x1 }} {{ edge.y1 }} C {{ edge.c1x }} {{ edge.c1y }}, {{ edge.c2x }} {{ edge.c2y }}, {{ edge.x2 }} {{ edge.y2 }}" class="network-edge {{ 'critical-edge' if edge.critical else '' }}" marker-end="url(#{{ 'arrow-critical-' ~ marker if edge.critical else 'arrow-' ~ marker }})"/>{% endfor %}
+      {% for node in diagram.nodes %}<g class="network-node {{ 'critical-node' if node.critical else '' }}" transform="translate({{ node.x }}, {{ node.y }})"><circle r="{{ diagram.node_radius }}"/><text class="node-id" text-anchor="middle" y="-2">{{ node.id }}</text><text class="node-time" text-anchor="middle" y="13">{{ "%g"|format(node.duration) }} {{ unit_of(project) }}</text><title>{{ node.name }} · durasi {{ "%g"|format(node.duration) }} {{ unit_of(project) }} · ES {{ node.es }} · EF {{ node.ef }}</title></g>{% endfor %}
+    </svg>
+  </div>
+  <div class="report-aon-legend"><span><i class="legend-dot critical"></i>Kritis</span><span><i class="legend-dot normal"></i>Nonkritis</span><span>ES/EF tersedia pada tooltip simpul dan tabel CPM.</span></div>
+  {% else %}<div class="empty-inline">Belum ada aktivitas untuk membangun diagram AON.</div>{% endif %}
+</div>
+{% endmacro %}

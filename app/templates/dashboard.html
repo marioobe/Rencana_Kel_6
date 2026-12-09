@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">DASHBOARD PROYEK</div>
+    <h1>{{ project.name }}</h1>
+    <p class="subheading">{{ project.case_study or "Kasus studi belum ditentukan" }}</p>
+    <div class="meta-chips">
+      <span class="meta-chip">ID #{{ project.id }}</span>
+      <span class="meta-chip">Satuan: {{ unit_of(project) }}</span>
+      <span class="meta-chip">Basis: {{ target_meta.target_basis_label }}</span>
+      <span class="meta-chip">Mulai: {{ project.start_date or "belum diisi" }}</span>
+      <span class="meta-chip">Target: {{ project.target_date or "belum diisi" }}{% if target_meta.target is not none %} ({{ target_meta.target|num(0) }} {{ unit_of(project) }}){% endif %}</span>
+      {% if target_meta.finish_date %}<span class="meta-chip">Selesai CPM: {{ target_meta.finish_date }}</span>{% endif %}
+    </div>
+  </div>
+  <div class="heading-actions">
+    <a class="btn btn-light" href="{{ url_for('main.project_edit', project_id=project.id) }}">{{ icon("settings", 16) }} Pengaturan</a>
+    <a class="btn btn-primary" href="{{ url_for('main.scenario_new', project_id=project.id) }}">{{ icon("activity", 16) }} Buat skenario</a>
+  </div>
+</div>
+
+<div class="academic-note"><span class="note-icon">i</span><div><strong>Catatan metodologi akademik</strong><p>{{ academic_note }} Referensi teknis mendukung jenis dan urutan pekerjaan, bukan angka durasi dalam dataset.</p></div></div>
+
+<section class="metric-grid" aria-label="Ringkasan angka proyek">
+  <article class="metric-card"><div class="metric-label">TOTAL AKTIVITAS</div><div class="metric-value">{{ activities|length }}</div><div class="metric-foot">Dalam proyek ini</div><span class="metric-icon blue">{{ icon("list", 18) }}</span></article>
+  <article class="metric-card"><div class="metric-label">DURASI CPM</div><div class="metric-value">{{ "%.0f"|format(cpm.duration) }} <small>{{ unit_of(project) }}</small></div><div class="metric-foot">Jadwal deterministik</div><span class="metric-icon purple">{{ icon("clock", 18) }}</span></article>
+  <article class="metric-card"><div class="metric-label">TE PERT</div><div class="metric-value">{% if pert.chosen %}{{ "%.2f"|format(pert.chosen.te) }}{% else %}—{% endif %} <small>{{ unit_of(project) }}</small></div><div class="metric-foot">Jalur kritis PERT</div><span class="metric-icon green">{{ icon("flask", 18) }}</span></article>
+  <article class="metric-card"><div class="metric-label">AKTIVITAS KRITIS</div><div class="metric-value">{{ cpm.critical_activities|length }}</div><div class="metric-foot">Slack sama dengan nol</div><span class="metric-icon critical">{{ icon("critical", 18) }}</span></article>
+  <article class="metric-card"><div class="metric-label">AKTIVITAS NONKRITIS</div><div class="metric-value">{{ noncritical_count }}</div><div class="metric-foot">Memiliki kelonggaran waktu</div><span class="metric-icon slate">{{ icon("activity", 18) }}</span></article>
+  <article class="metric-card"><div class="metric-label">PELUANG PERT</div><div class="metric-value">{% if pert.chosen and pert.chosen.probability is not none %}{{ "%.2f"|format(pert.chosen.probability * 100) }} <small>%</small>{% else %}—{% endif %}</div><div class="metric-foot">{% if pert_target is not none %}Peluang ≤ {{ pert_target|num(1) }} {{ unit_of(project) }}{% else %}Target belum ditentukan{% endif %}</div><span class="metric-icon green">{{ icon("check", 18) }}</span></article>
+</section>
+
+<div class="dashboard-grid">
+  <section class="panel">
+    <div class="panel-heading"><div><h2>Jalur kritis</h2><p>Rangkaian aktivitas yang menentukan durasi minimum proyek.</p></div><a class="text-link" href="{{ url_for('main.cpm_page', project_id=project.id) }}">Analisis CPM →</a></div>
+    {% if cpm.critical_path_details %}
+      {% for path in cpm.critical_path_details %}
+      <div class="critical-path"><span class="path-number">{{ "%02d"|format(loop.index) }}</span><div><div class="path-label">JALUR KRITIS {{ loop.index }}</div><div class="path-codes">{% for code in path.activities %}<span>{{ code }}</span>{% if not loop.last %}<i>→</i>{% endif %}{% endfor %}</div></div><span class="path-days">{{ "%.2f"|format(path.duration) }} {{ unit_of(project) }}</span></div>
+      {% endfor %}
+      <p class="path-verification">Terverifikasi: jumlah durasi setiap jalur = {{ "%.2f"|format(cpm.duration) }} {{ unit_of(project) }}, sama dengan durasi total proyek.</p>
+    {% else %}<div class="empty-inline">Tambahkan aktivitas untuk menghitung jalur kritis.</div>{% endif %}
+    <div class="panel-actions">
+      <a class="btn btn-light btn-sm" href="{{ url_for('main.network_page', project_id=project.id) }}">Jaringan proyek</a>
+      <a class="btn btn-light btn-sm" href="{{ url_for('main.gantt_page', project_id=project.id) }}">Gantt Chart</a>
+    </div>
+  </section>
+
+  <section class="panel checklist-panel" id="alur" aria-labelledby="alur-title">
+    <div class="panel-heading"><div><h2 id="alur-title">Alur penggunaan</h2><p>Ikuti lima langkah ini dari data mentah sampai laporan.</p></div><span class="tag tag-soft">{{ checklist|selectattr('done')|list|length }}/{{ checklist|length }}</span></div>
+    <ol class="checklist">
+      {% for item in checklist %}
+      <li class="checklist-item {{ 'done' if item.done else '' }}">
+        <span class="checklist-mark" aria-hidden="true">{% if item.done %}{{ icon("check", 13) }}{% else %}{{ loop.index }}{% endif %}</span>
+        <div class="checklist-copy"><strong>{{ item.label }}</strong><small>{{ item.description }}</small></div>
+        <a class="checklist-link" href="{{ url_for(item.endpoint, project_id=project.id) }}">{{ item.action }} →</a>
+      </li>
+      {% endfor %}
+    </ol>
+    {% if next_step %}
+    <div class="checklist-next"><span>Langkah berikutnya</span><strong>{{ next_step.label }}</strong><a class="btn btn-primary btn-sm" href="{{ url_for(next_step.endpoint, project_id=project.id) }}">{{ next_step.action }} →</a></div>
+    {% else %}
+    <div class="checklist-next complete"><span>Alur selesai</span><strong>Semua tahap sudah tersedia.</strong><a class="btn btn-light btn-sm" href="{{ url_for('main.report_page', project_id=project.id) }}">Buka laporan →</a></div>
+    {% endif %}
+  </section>
+</div>
+
+<div class="dashboard-grid mt-4">
+  <section class="panel">
+    <div class="panel-heading"><div><h2>Simulasi tersimpan</h2><p>Uji perubahan durasi tanpa mengubah baseline.</p></div><div class="heading-actions"><a class="text-link" href="{{ url_for('main.scenario_index', project_id=project.id) }}">Kelola semua</a><a class="text-link" href="{{ url_for('main.scenario_new', project_id=project.id) }}">+ Buat</a></div></div>
+    {% if scenarios %}
+      {% for scenario in scenarios %}
+      <a class="scenario-list-item" href="{{ url_for('main.scenario_detail', project_id=project.id, scenario_id=scenario.id) }}"><span class="scenario-symbol">{{ icon("activity", 15) }}</span><span><strong>{{ scenario.name }}</strong>{% if scenario_duplicates.get(scenario.id) %}<span class="tag tag-soft duplicate-badge">Duplikat #{{ scenario_duplicates.get(scenario.id) }}</span>{% endif %}<small>{{ scenario.description or "Skenario perubahan durasi" }}</small>{% if snapshot_labels.get(scenario.id) %}<small class="snapshot-note">Snapshot dibekukan pada {{ snapshot_labels.get(scenario.id) }}</small>{% endif %}</span><b>→</b></a>
+      {% endfor %}
+    {% else %}
+      <div class="empty-inline">Belum ada skenario. Baseline tetap tidak berubah saat simulasi dibuat.</div>
+      <a class="btn btn-outline-primary btn-sm mt-2" href="{{ url_for('main.scenario_new', project_id=project.id) }}">Buat simulasi pertama</a>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading"><div><h2>Akses cepat</h2><p>Halaman analisis yang paling sering dibuka.</p></div></div>
+    <div class="quick-grid">
+      <a class="quick-link" href="{{ url_for('main.activity_list', project_id=project.id) }}"><span>{{ icon("list", 17) }}</span><strong>Data aktivitas</strong><small>{{ activities|length }} aktivitas</small></a>
+      <a class="quick-link" href="{{ url_for('main.cpm_page', project_id=project.id) }}"><span>{{ icon("chart", 17) }}</span><strong>Analisis CPM</strong><small>{{ "%.0f"|format(cpm.duration) }} {{ unit_of(project) }}</small></a>
+      <a class="quick-link" href="{{ url_for('main.pert_page', project_id=project.id) }}"><span>{{ icon("flask", 17) }}</span><strong>Analisis PERT</strong><small>TE {{ "%.2f"|format(pert.project_te) }}</small></a>
+      <a class="quick-link" href="{{ url_for('main.report_page', project_id=project.id) }}"><span>{{ icon("file", 17) }}</span><strong>Laporan</strong><small>Ekspor CSV & Excel</small></a>
+    </div>
+  </section>
+</div>
+
+<section class="panel mt-4">
+  <div class="panel-heading"><div><h2>Aktivitas proyek</h2><p>Cuplikan jadwal dengan status kritis dari hasil CPM.</p></div><a class="text-link" href="{{ url_for('main.activity_list', project_id=project.id) }}">Lihat semua →</a></div>
+  {% if activities %}
+  <div class="table-responsive"><table class="table data-table"><thead><tr><th>ID</th><th>Aktivitas</th><th>Predecessor</th><th>Durasi</th><th>ES</th><th>EF</th><th>Status</th></tr></thead><tbody>
+  {% for a in activities[:8] %}{% set t=cpm.timings[a.activity_code] %}<tr><td><span class="code-chip">{{ a.activity_code }}</span></td><td class="activity-name">{{ a.name }}</td><td>{{ a.predecessors|join(", ") if a.predecessors else "—" }}</td><td>{{ "%.0f"|format(a.cpm_duration) }} {{ unit_of(project) }}</td><td>{{ "%.0f"|format(t.es) }}</td><td>{{ "%.0f"|format(t.ef) }}</td><td>{% if t.slack == 0 %}<span class="status-critical">Kritis</span>{% else %}<span class="status-normal">Nonkritis</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state compact"><div class="empty-icon">{{ icon("plus", 20) }}</div><h2>Belum ada aktivitas</h2><p>Tambahkan aktivitas pertama untuk memulai analisis CPM, PERT, dan Gantt.</p><a class="btn btn-primary" href="{{ url_for('main.activity_list', project_id=project.id) }}">Tambah aktivitas</a></div>{% endif %}
+</section>
+{% endblock %}

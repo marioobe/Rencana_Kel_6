@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">DATA PROYEK · LANGKAH 1</div>
+    <h1>Manajemen aktivitas</h1>
+    <p class="subheading">Atur durasi, estimasi PERT, dan relasi predecessor (Finish-to-Start). Data ini menjadi sumber semua analisis.</p>
+    <div class="meta-chips">
+      <span class="meta-chip">{{ activities|length }} aktivitas</span>
+      <span class="meta-chip">Baseline</span>
+      <span class="meta-chip">Satuan: {{ unit_of(project) }}</span>
+    </div>
+  </div>
+  <div class="heading-actions">
+    <a class="btn btn-light" href="{{ url_for('main.project_dashboard', project_id=project.id) }}">← Ringkasan</a>
+    <a class="btn btn-primary" href="#activity-form">{{ icon("plus", 16) }} Tambah aktivitas</a>
+  </div>
+</div>
+
+<div class="activities-layout">
+  <section class="panel form-panel" id="activity-form">
+    <div class="panel-heading"><div><h2>{{ "Ubah aktivitas " ~ edit_activity.activity_code if edit_activity else "Tambah aktivitas" }}</h2><p>Validasi graf dan nilai estimasi dilakukan saat disimpan.</p></div>{% if edit_activity %}<a class="text-link" href="{{ url_for('main.activity_list', project_id=project.id) }}">Batal ubah</a>{% endif %}</div>
+    {% include "_activity_form.html" %}
+  </section>
+  <section class="panel activities-table-panel">
+    <div class="panel-heading"><div><h2>Daftar aktivitas</h2><p>{{ activities|length }} aktivitas tersimpan</p></div><span class="tag tag-soft">Baseline</span></div>
+    {% if activities %}
+    <div class="table-toolbar">
+      <div class="search-field">
+        <label class="visually-hidden" for="activity-search">Cari aktivitas</label>
+        <input class="form-control" id="activity-search" type="search" placeholder="Cari kode atau nama aktivitas…" data-activity-search>
+      </div>
+    </div>
+    <p class="form-hint mb-2" data-search-status aria-live="polite"></p>
+    <div class="table-responsive"><table class="table data-table"><thead><tr><th>ID / Nama</th><th>Predecessor</th><th>CPM</th><th>a · m · b</th><th></th></tr></thead><tbody>
+    {% for a in activities %}<tr data-search-text="{{ (a.activity_code ~ ' ' ~ a.name)|lower }}"><td><div class="activity-id-name"><span class="code-chip">{{ a.activity_code }}</span><span>{{ a.name }}</span></div></td><td>{{ a.predecessors|join(", ") if a.predecessors else "—" }}</td><td>{{ "%.2f"|format(a.cpm_duration) }}</td><td class="muted-cell">{{ "%.1f"|format(a.optimistic_a) }} · {{ "%.1f"|format(a.most_likely_m) }} · {{ "%.1f"|format(a.pessimistic_b) }}</td><td class="table-actions"><a href="{{ url_for('main.activity_edit', project_id=project.id, activity_id=a.id) }}" class="text-link">Ubah</a><form method="post" action="{{ url_for('main.activity_delete', project_id=project.id, activity_id=a.id) }}" data-confirm="Hapus aktivitas {{ a.activity_code }}? Relasi masuk dan keluar terkait juga akan dihapus."><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><button class="link-danger" type="submit">Hapus</button></form></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}
+    <div class="empty-state compact"><div class="empty-icon">{{ icon("plus", 20) }}</div><h2>Belum ada aktivitas</h2><p>Isi formulir di samping untuk menambahkan aktivitas pertama. Setelah itu CPM, PERT, dan Gantt dapat dihitung.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

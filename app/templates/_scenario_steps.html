@@ -1,0 +1,22 @@
+{% set step_order = {'skenario': 1, 'ubah': 2, 'gantt': 3, 'pert': 4, 'laporan': 5} %}
+{% set current_step = step_order.get(active_step|default('skenario'), 1) %}
+{% set has_scenario = scenario is defined and scenario %}
+<nav class="stepper no-print" aria-label="Alur simulasi skenario">
+  <ol>
+    <li class="stepper-item {{ 'is-done' if current_step > 1 else '' }} {{ 'is-active' if current_step == 1 else '' }}">
+      <a href="{{ url_for('main.scenario_new', project_id=project.id) }}"><span class="stepper-index">1</span><span class="stepper-label">Buat skenario</span></a>
+    </li>
+    <li class="stepper-item {{ 'is-done' if current_step > 2 else '' }} {{ 'is-active' if current_step == 2 else '' }}">
+      <a href="{{ url_for('main.scenario_detail', project_id=project.id, scenario_id=scenario.id) if has_scenario else url_for('main.scenario_new', project_id=project.id) }}"><span class="stepper-index">2</span><span class="stepper-label">Atur perubahan</span></a>
+    </li>
+    <li class="stepper-item {{ 'is-done' if current_step > 3 else '' }} {{ 'is-active' if current_step == 3 else '' }}">
+      <a href="{{ url_for('main.gantt_page', project_id=project.id, scenario=scenario.id) if has_scenario else url_for('main.gantt_page', project_id=project.id) }}"><span class="stepper-index">3</span><span class="stepper-label">Gantt</span></a>
+    </li>
+    <li class="stepper-item {{ 'is-done' if current_step > 4 else '' }} {{ 'is-active' if current_step == 4 else '' }}">
+      <a href="{{ url_for('main.pert_page', project_id=project.id, scenario=scenario.id) if has_scenario else url_for('main.pert_page', project_id=project.id) }}"><span class="stepper-index">4</span><span class="stepper-label">PERT</span></a>
+    </li>
+    <li class="stepper-item {{ 'is-done' if current_step > 5 else '' }} {{ 'is-active' if current_step == 5 else '' }}">
+      <a href="{{ url_for('main.report_page', project_id=project.id) }}"><span class="stepper-index">5</span><span class="stepper-label">Laporan</span></a>
+    </li>
+  </ol>
+</nav>

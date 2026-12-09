@@ -1,0 +1,22 @@
+﻿JADWAL PROYEK,"Analisis Perencanaan dan Penjadwalan Proyek Instalasi Pompa Air Tenaga Surya untuk Sistem Irigasi Lahan Pertanian di Wilayah Timor, Nusa Tenggara Timur Menggunakan Metode CPM dan PERT"
+Jadwal,Skenario: S2 F+3
+Satuan waktu,hari kerja
+Basis durasi,hari kerja (Senin-Jumat)
+Target global,40.0
+Tanggal target,2027-01-26
+Selesai CPM baseline,2027-01-21
+Selesai CPM skenario,2027-01-26
+
+No,ID,Aktivitas,Predecessor,Durasi,ES,EF,LS,LF,Slack,Status
+1,A,Survei lokasi,,3.0,0.0,3.0,0.0,3.0,0.0,Kritis
+2,B,Analisis sumber air,A,4.0,3.0,7.0,3.0,7.0,0.0,Kritis
+3,C,Desain teknis sistem,B,5.0,7.0,12.0,7.0,12.0,0.0,Kritis
+4,D,Pengadaan peralatan,C,8.0,12.0,20.0,19.0,27.0,7.0,Nonkritis
+5,E,Persiapan lahan dan pondasi,C,6.0,12.0,18.0,12.0,18.0,0.0,Kritis
+6,F,Pembangunan tangki,E,10.0,18.0,28.0,18.0,28.0,0.0,Kritis
+7,G,Pemasangan panel surya,"D, E",4.0,20.0,24.0,27.0,31.0,7.0,Nonkritis
+8,H,Pemasangan pompa dan controller,"D, F",3.0,28.0,31.0,28.0,31.0,0.0,Kritis
+9,I,Instalasi jaringan perpipaan,F,5.0,28.0,33.0,29.0,34.0,1.0,Nonkritis
+10,J,Integrasi sistem kelistrikan,"G, H",3.0,31.0,34.0,31.0,34.0,0.0,Kritis
+11,K,Pengujian dan commissioning,"I, J",4.0,34.0,38.0,34.0,38.0,0.0,Kritis
+12,L,Serah terima proyek,K,2.0,38.0,40.0,38.0,40.0,0.0,Kritis

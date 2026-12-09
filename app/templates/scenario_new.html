@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block content %}
+{% with active_step='skenario' %}{% include "_scenario_steps.html" %}{% endwith %}
+
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">SIMULASI JADWAL · SATU HALAMAN</div>
+    <h1>Buat skenario</h1>
+    <p class="subheading">Isi nama, terapkan preset bila dataset dikenali, lalu sesuaikan durasi bila perlu. Baseline tidak pernah ditimpa.</p>
+  </div>
+  <div class="heading-actions">
+          <a class="btn btn-light" href="{{ url_for('main.scenario_index', project_id=project.id) }}">Daftar skenario</a><a class="btn btn-light" href="{{ url_for('main.project_dashboard', project_id=project.id) }}">Dashboard</a>
+  </div>
+</div>
+
+<div class="scenario-layout">
+  <section class="panel">
+    <div class="panel-heading"><div><h2>Identitas skenario</h2><p>Nama singkat memudahkan pembandingan di laporan.</p></div></div>
+    <form method="post" id="scenario-form">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label" for="scenario_name">Nama skenario <span class="required">*</span></label>
+        <input class="form-control" id="scenario_name" name="name" required maxlength="120" value="{{ request.form.get('name', '') }}" placeholder="Mis. S1 — perpanjangan nonkritis B" data-scenario-name>
+        <div class="form-hint">Gunakan awalan S1/S2/S3 agar mudah dibedakan saat presentasi.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="scenario_description">Catatan simulasi</label>
+        <textarea class="form-control" id="scenario_description" name="description" rows="3" placeholder="Jelaskan perubahan durasi yang ingin diuji." data-scenario-description>{{ request.form.get('description', '') }}</textarea>
+      </div>
+      <div class="mb-0">
+        <label class="form-label">Target penyelesaian PERT</label>
+        <div class="form-hint">
+          {% if target_meta.target is not none %}
+          Target global proyek: <b>{{ target_meta.target|num(2) }} {{ unit_of(project) }}</b>{% if target_meta.target_date %} · {{ target_meta.target_date }}{% endif %}.
+          Semua skenario menggunakan target yang sama.
+          {% else %}
+          Proyek belum memiliki target tanggal. Isi tanggal mulai dan target penyelesaian di pengaturan proyek sebelum menghitung peluang.
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="panel-heading mt-4"><div><h2>Tabel override aktivitas</h2><p>Ubah hanya nilai yang berbeda dari baseline.</p></div><span class="tag tag-soft">{{ activities|length }} aktivitas</span></div>
+      <div class="table-toolbar">
+        <div class="search-field">
+          <label class="visually-hidden" for="activity-search">Cari aktivitas</label>
+          <input class="form-control" id="activity-search" type="search" placeholder="Cari kode atau nama aktivitas…" data-activity-search>
+        </div>
+        <button class="btn btn-light btn-sm" type="button" data-reset-baseline>Reset ke baseline</button>
+      </div>
+      <p class="form-hint mb-2" data-search-status aria-live="polite"></p>
+      <div class="table-responsive override-scroll">
+        <table class="table data-table scenario-edit-table">
+          <thead><tr><th>ID / Aktivitas</th><th>CPM</th><th>a</th><th>m</th><th>b</th><th>Slack baseline</th><th>Status baseline</th></tr></thead>
+          <tbody>
+          {% for a in activities %}{% set t=baseline_cpm.timings[a.activity_code] %}
+          <tr data-activity-code="{{ a.activity_code }}" data-activity-id="{{ a.id }}" data-search-text="{{ (a.activity_code ~ ' ' ~ a.name)|lower }}">
+            <td><div class="override-name"><span class="code-chip">{{ a.activity_code }}</span><span class="activity-name">{{ a.name }}</span></div></td>
+            <td><input class="form-control form-control-sm compact-number" type="number" step="any" min="0" required name="cpm_{{ a.id }}" value="{{ a.cpm_duration }}" data-field="cpm" data-baseline="{{ a.cpm_duration }}" aria-label="Durasi CPM untuk {{ a.activity_code }} — {{ a.name }}"></td>
+            <td><input class="form-control form-control-sm compact-number" type="number" step="any" min="0" required name="a_{{ a.id }}" value="{{ a.optimistic_a }}" data-field="a" data-baseline="{{ a.optimistic_a }}" aria-label="Estimasi optimistis a untuk {{ a.activity_code }} — {{ a.name }}"></td>
+            <td><input class="form-control form-control-sm compact-number" type="number" step="any" min="0" required name="m_{{ a.id }}" value="{{ a.most_likely_m }}" data-field="m" data-baseline="{{ a.most_likely_m }}" aria-label="Estimasi paling mungkin m untuk {{ a.activity_code }} — {{ a.name }}"></td>
+            <td><input class="form-control form-control-sm compact-number" type="number" step="any" min="0" required name="b_{{ a.id }}" value="{{ a.pessimistic_b }}" data-field="b" data-baseline="{{ a.pessimistic_b }}" aria-label="Estimasi pesimistis b untuk {{ a.activity_code }} — {{ a.name }}"></td>
+            <td>{{ "%.0f"|format(t.slack) }}</td>
+            <td>{% if t.slack == 0 %}<span class="status-critical">Kritis</span>{% else %}<span class="status-normal">Nonkritis</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="form-actions scenario-save">
+        <span class="form-hint">Setiap aktivitas harus memenuhi a ≤ m ≤ b.</span>
+        <div class="heading-actions">
+          <a class="btn btn-light" href="{{ url_for('main.project_dashboard', project_id=project.id) }}">Batal</a>
+          <button class="btn btn-primary" type="submit">Simpan skenario & hitung ulang</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <aside class="scenario-side">
+    <section class="panel">
+      <div class="panel-heading"><div><h2>Preset dataset</h2><p>Preset hanya muncul untuk dataset yang tervalidasi.</p></div></div>
+      {% if dataset %}
+      <div class="dataset-badge recognized">
+        <span class="dataset-dot" aria-hidden="true"></span>
+        <div><strong>Dataset dikenali</strong><small>{{ dataset_info.message }}</small></div>
+      </div>
+      <div class="preset-list">
+        {% for preset in presets %}{% set base = activities|selectattr('activity_code', 'equalto', preset.code)|first %}
+        <button class="preset-card" type="button" data-preset='{{ preset|tojson }}'>
+          <span class="preset-key">{{ preset.key }}</span>
+          <span class="preset-body">
+            <strong>{{ preset.name }}</strong>
+            <small>{{ preset.focus }}</small>
+            <span class="preset-values">
+              <b>{{ preset.code }}</b>
+              <span>CPM {{ "%g"|format(base.cpm_duration) }} → {{ "%g"|format(preset.duration) }}</span>
+              {% if preset.estimates %}<span>a/m/b {{ "%g"|format(preset.estimates[0]) }}/{{ "%g"|format(preset.estimates[1]) }}/{{ "%g"|format(preset.estimates[2]) }}</span>{% else %}<span>a/m/b tetap</span>{% endif %}
+            </span>
+          </span>
+        </button>
+        {% endfor %}
+      </div>
+      <p class="form-hint mb-0">Klik satu preset untuk mengisi nama, catatan, dan nilai override. Semua nilai masih dapat diedit sebelum disimpan.</p>
+      {% else %}
+      <div class="dataset-badge unrecognized">
+        <span class="dataset-dot" aria-hidden="true"></span>
+        <div><strong>Preset tidak diterapkan otomatis</strong><small>{{ dataset_info.message }}</small></div>
+      </div>
+      <p class="form-hint">Anda tetap dapat membuat skenario dengan mengisi nilai override secara manual pada tabel. Preset hanya tersedia untuk dataset yang strukturnya cocok persis dengan acuan.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading"><div><h2>Yang terjadi saat disimpan</h2><p>Alur perhitungan otomatis.</p></div></div>
+      <ul class="plain-list">
+        <li><span>1</span>Nilai yang berbeda dari baseline disimpan sebagai override.</li>
+        <li><span>2</span>CPM dihitung ulang: ES, EF, LS, LF, slack, jalur kritis.</li>
+        <li><span>3</span>PERT dihitung ulang dari a/m/b skenario.</li>
+        <li><span>4</span>Gantt dan laporan memakai jadwal skenario tanpa mengubah baseline.</li>
+      </ul>
+      {% if presets %}
+      <form method="post" action="{{ url_for('main.scenario_seed_reference', project_id=project.id) }}" data-confirm="Buat tiga skenario preset {{ dataset.short_label }} sekaligus? Skenario yang sudah setara tidak akan diduplikasi.">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-outline-primary btn-sm w-100" type="submit">Buat ketiga preset sekaligus</button>
+      </form>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

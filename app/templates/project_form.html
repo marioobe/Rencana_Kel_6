@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">PENGELOLAAN PROYEK</div><h1>{{ page_title }}</h1><p class="subheading">Informasi proyek dan konteks studi penjadwalan.</p></div>{% if project %}<div class="heading-actions"><a class="btn btn-light" href="{{ url_for('main.project_dashboard', project_id=project.id) }}">← Dashboard</a></div>{% endif %}</div>
+<div class="form-card narrow-card">
+  <form method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <div class="form-section-title"><span>01</span><div><strong>Identitas proyek</strong><small>Nama dan konteks studi yang akan tampil di laporan.</small></div></div>
+    <div class="mb-3"><label class="form-label" for="name">Nama proyek <span class="required">*</span></label><input class="form-control" id="name" name="name" required maxlength="200" value="{{ request.form.get('name', project.name if project else '') }}"><div class="form-hint">Gunakan judul lengkap agar laporan sesuai dengan tugas.</div></div>
+    <div class="mb-3"><label class="form-label" for="case_study">Kasus studi</label><input class="form-control" id="case_study" name="case_study" value="{{ request.form.get('case_study', project.case_study if project else '') }}" placeholder="Contoh: irigasi lahan pertanian di Timor"></div>
+
+    <div class="form-section-title"><span>02</span><div><strong>Periode dan satuan</strong><small>Tanggal dan satuan dipakai untuk analisis PERT dan laporan.</small></div></div>
+    <div class="row g-3 mb-3">
+      <div class="col-md-3"><label class="form-label" for="start_date">Tanggal mulai</label><input class="form-control" id="start_date" name="start_date" type="date" value="{{ request.form.get('start_date', project.start_date if project else '') }}"></div>
+      <div class="col-md-3"><label class="form-label" for="target_date">Target penyelesaian</label><input class="form-control" id="target_date" name="target_date" type="date" value="{{ request.form.get('target_date', project.target_date if project else '') }}"><div class="form-hint">Target global proyek; dihitung inklusif pada basis durasi.</div></div>
+      <div class="col-md-3"><label class="form-label" for="time_unit">Satuan waktu</label><select class="form-select" id="time_unit" name="time_unit">{% set current_unit = request.form.get('time_unit', project.time_unit if project else 'hari') %}<option value="hari" {% if current_unit == 'hari' %}selected{% endif %}>Hari</option><option value="minggu" {% if current_unit == 'minggu' %}selected{% endif %}>Minggu</option></select><div class="form-hint">Unit tampilan durasi.</div></div>
+      <div class="col-md-3"><label class="form-label" for="duration_basis">Basis durasi</label>{% set current_basis = request.form.get('duration_basis', project.duration_basis if project else 'hari_kerja') %}<select class="form-select" id="duration_basis" name="duration_basis"><option value="hari_kerja" {% if current_basis != 'hari_kalender' %}selected{% endif %}>Hari kerja (Senin-Jumat)</option><option value="hari_kalender" {% if current_basis == 'hari_kalender' %}selected{% endif %}>Hari kalender</option></select><div class="form-hint">Simulasi ini tidak mengecualikan libur nasional.</div></div>
+    </div>
+
+    <div class="form-section-title"><span>03</span><div><strong>Deskripsi</strong><small>Konteks tambahan untuk laporan dan presentasi.</small></div></div>
+    <div class="mb-4"><label class="form-label" for="description">Deskripsi</label><textarea class="form-control" id="description" name="description" rows="4">{{ request.form.get('description', project.description if project else '') }}</textarea></div>
+    <div class="form-actions"><a class="btn btn-light" href="{{ url_for('main.project_dashboard', project_id=project.id) if project else url_for('main.index') }}">Batal</a><button class="btn btn-primary" type="submit">Simpan proyek</button></div>
+  </form>
+  {% if project %}
+  <hr><div class="danger-zone"><div><strong>Hapus proyek</strong><small>Semua aktivitas dan skenario di dalamnya akan ikut terhapus. Tindakan ini tidak dapat dibatalkan.</small></div>
+    <form method="post" action="{{ url_for('main.project_delete', project_id=project.id) }}" data-confirm="Hapus proyek ini beserta seluruh aktivitas dan skenario?">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-danger btn-sm" type="submit">Hapus</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

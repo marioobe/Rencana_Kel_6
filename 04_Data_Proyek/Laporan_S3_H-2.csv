@@ -1,0 +1,129 @@
+﻿LAPORAN HASIL PROYEK,"Analisis Perencanaan dan Penjadwalan Proyek Instalasi Pompa Air Tenaga Surya untuk Sistem Irigasi Lahan Pertanian di Wilayah Timor, Nusa Tenggara Timur Menggunakan Metode CPM dan PERT"
+ID proyek,5
+Kasus studi,"Perencanaan dan Penjadwalan Proyek Instalasi Pompa Air Tenaga Surya untuk Sistem Irigasi Lahan Pertanian di Kabupaten Timor Tengah Utara, Nusa Tenggara Timur."
+Deskripsi,"Proyek ini merupakan simulasi perencanaan dan penjadwalan instalasi pompa air tenaga surya untuk mendukung sistem irigasi lahan pertanian seluas 5 hektare di Kabupaten Timor Tengah Utara, Nusa Tenggara Timur.
+
+Sistem dirancang menggunakan panel surya sebagai sumber energi untuk mengoperasikan pompa air, dengan komponen pendukung berupa controller, tangki penampungan, jaringan perpipaan, dan distribusi air irigasi.
+
+Data proyek menggunakan asumsi simulasi yang mencakup 12 aktivitas pekerjaan dengan hubungan ketergantungan antaraktivitas. Analisis dilakukan menggunakan metode Critical Path Method (CPM) untuk menentukan jalur kritis dan durasi proyek, serta Program Evaluation and Review Technique (PERT) untuk menghitung estimasi waktu, varians, standar deviasi, dan probabilitas penyelesaian proyek.
+
+Target penyelesaian proyek ditetapkan selama 40 hari kerja. Seluruh data durasi dan estimasi waktu merupakan data simulasi untuk keperluan pembelajaran dan analisis akademik."
+Satuan waktu,hari kerja
+Basis durasi,hari kerja (Senin-Jumat)
+Tanggal mulai,2026-12-02
+Target penyelesaian,2027-01-26
+Target durasi,40.0
+Tanggal selesai CPM baseline,2027-01-21
+Tanggal selesai CPM skenario,2027-01-20
+Margin CPM baseline,3.0
+Margin PERT baseline,2.1666666666666643
+Margin CPM skenario,4.0
+Margin PERT skenario,2.1666666666666643
+Skenario terpilih,S3 H-2
+Durasi CPM baseline,37.0
+TE proyek PERT baseline,37.833333333333336
+Jumlah aktivitas kritis CPM baseline,9
+Varians jalur PERT terpilih,2.4722222222222223
+SD jalur PERT terpilih,1.5723301886761007
+Peluang mencapai target,0.9158979304759096
+Jalur kritis CPM 1,A → B → C → E → F → H → J → K → L
+Jalur kritis PERT 1,A → B → C → E → F → H → J → K → L
+
+PELUANG PER JALUR KRITIS PERT
+Jalur,Aktivitas,TE,Varians,SD,Z,Peluang
+Jalur 1,A → B → C → E → F → H → J → K → L,37.833333333333336,2.4722222222222223,1.5723301886761007,1.3779972440082664,0.9158979304759096
+Catatan,Hanya ada satu jalur kritis PERT. Nilai ini adalah peluang satu-satunya jalur kritis PERT pada jaringan proyek.
+
+"DAFTAR AKTIVITAS, CPM, DAN PERT"
+No,ID,Aktivitas,Predecessor,Durasi CPM,ES,EF,LS,LF,Slack,Status,a,m,b,TE,Varians,SD
+1,A,Survei lokasi,,3.0,0.0,3.0,0.0,3.0,0.0,Kritis,2.0,3.0,4.0,3.0,0.1111111111111111,0.3333333333333333
+2,B,Analisis sumber air,A,4.0,3.0,7.0,3.0,7.0,0.0,Kritis,3.0,4.0,5.0,4.0,0.1111111111111111,0.3333333333333333
+3,C,Desain teknis sistem,B,5.0,7.0,12.0,7.0,12.0,0.0,Kritis,4.0,5.0,7.0,5.166666666666667,0.25,0.5
+4,D,Pengadaan peralatan,C,8.0,12.0,20.0,16.0,24.0,4.0,Nonkritis,6.0,8.0,11.0,8.166666666666666,0.6944444444444445,0.8333333333333334
+5,E,Persiapan lahan dan pondasi,C,6.0,12.0,18.0,12.0,18.0,0.0,Kritis,4.0,6.0,8.0,6.0,0.4444444444444444,0.6666666666666666
+6,F,Pembangunan tangki,E,7.0,18.0,25.0,18.0,25.0,0.0,Kritis,5.0,7.0,10.0,7.166666666666667,0.6944444444444445,0.8333333333333334
+7,G,Pemasangan panel surya,"D, E",4.0,20.0,24.0,24.0,28.0,4.0,Nonkritis,3.0,4.0,6.0,4.166666666666667,0.25,0.5
+8,H,Pemasangan pompa dan controller,"D, F",3.0,25.0,28.0,25.0,28.0,0.0,Kritis,2.0,3.0,5.0,3.1666666666666665,0.25,0.5
+9,I,Instalasi jaringan perpipaan,F,5.0,25.0,30.0,26.0,31.0,1.0,Nonkritis,3.0,5.0,7.0,5.0,0.4444444444444444,0.6666666666666666
+10,J,Integrasi sistem kelistrikan,"G, H",3.0,28.0,31.0,28.0,31.0,0.0,Kritis,2.0,3.0,5.0,3.1666666666666665,0.25,0.5
+11,K,Pengujian dan commissioning,"I, J",4.0,31.0,35.0,31.0,35.0,0.0,Kritis,3.0,4.0,6.0,4.166666666666667,0.25,0.5
+12,L,Serah terima proyek,K,2.0,35.0,37.0,35.0,37.0,0.0,Kritis,1.0,2.0,3.0,2.0,0.1111111111111111,0.3333333333333333
+
+PERBANDINGAN JADWAL SKENARIO
+Skenario,Durasi baseline,Durasi skenario,Delta durasi,Jumlah kritis baseline,Jumlah kritis skenario,Jalur kritis berubah,Jalur kritis skenario
+S1 D+3,37.0,37.0,0.0,9,9,Tidak,A → B → C → E → F → H → J → K → L
+S2 F+3,37.0,40.0,3.0,9,9,Tidak,A → B → C → E → F → H → J → K → L
+S3 H-2,37.0,36.0,-1.0,9,8,Ya,A → B → C → E → F → I → K → L
+
+PERBANDINGAN AKTIVITAS · S1 D+3
+ID,Delta ES,Delta EF,Delta LS,Delta LF,Delta Slack,Perubahan status
+A,0.0,0.0,0.0,0.0,0.0,-
+B,0.0,0.0,0.0,0.0,0.0,-
+C,0.0,0.0,0.0,0.0,0.0,-
+D,0.0,3.0,-3.0,0.0,-3.0,-
+E,0.0,0.0,0.0,0.0,0.0,-
+F,0.0,0.0,0.0,0.0,0.0,-
+G,3.0,3.0,0.0,0.0,-3.0,-
+H,0.0,0.0,0.0,0.0,0.0,-
+I,0.0,0.0,0.0,0.0,0.0,-
+J,0.0,0.0,0.0,0.0,0.0,-
+K,0.0,0.0,0.0,0.0,0.0,-
+L,0.0,0.0,0.0,0.0,0.0,-
+
+PERBANDINGAN AKTIVITAS · S2 F+3
+ID,Delta ES,Delta EF,Delta LS,Delta LF,Delta Slack,Perubahan status
+A,0.0,0.0,0.0,0.0,0.0,-
+B,0.0,0.0,0.0,0.0,0.0,-
+C,0.0,0.0,0.0,0.0,0.0,-
+D,0.0,0.0,3.0,3.0,3.0,-
+E,0.0,0.0,0.0,0.0,0.0,-
+F,0.0,3.0,0.0,3.0,0.0,-
+G,0.0,0.0,3.0,3.0,3.0,-
+H,3.0,3.0,3.0,3.0,0.0,-
+I,3.0,3.0,3.0,3.0,0.0,-
+J,3.0,3.0,3.0,3.0,0.0,-
+K,3.0,3.0,3.0,3.0,0.0,-
+L,3.0,3.0,3.0,3.0,0.0,-
+
+PERBANDINGAN AKTIVITAS · S3 H-2
+ID,Delta ES,Delta EF,Delta LS,Delta LF,Delta Slack,Perubahan status
+A,0.0,0.0,0.0,0.0,0.0,-
+B,0.0,0.0,0.0,0.0,0.0,-
+C,0.0,0.0,0.0,0.0,0.0,-
+D,0.0,0.0,-1.0,-1.0,-1.0,-
+E,0.0,0.0,0.0,0.0,0.0,-
+F,0.0,0.0,0.0,0.0,0.0,-
+G,0.0,0.0,-1.0,-1.0,-1.0,-
+H,0.0,-2.0,1.0,-1.0,1.0,Tidak lagi kritis
+I,0.0,0.0,-1.0,-1.0,-1.0,Menjadi kritis
+J,-2.0,-2.0,-1.0,-1.0,1.0,Tidak lagi kritis
+K,-1.0,-1.0,-1.0,-1.0,0.0,-
+L,-1.0,-1.0,-1.0,-1.0,0.0,-
+
+SKENARIO TERPILIH · S3 H-2
+Durasi CPM skenario,36.0
+Tanggal selesai CPM skenario,2027-01-20
+Margin CPM skenario,4.0
+Margin PERT skenario,2.1666666666666643
+TE proyek PERT skenario,37.833333333333336
+Delta durasi,-1.0
+Jalur kritis berubah,Ya
+
+ID,Aktivitas,Durasi CPM,ES,EF,LS,LF,Slack,Status,Delta ES,Delta EF,Delta LS,Delta LF,Delta Slack
+A,Survei lokasi,3.0,0.0,3.0,0.0,3.0,0.0,Kritis,0.0,0.0,0.0,0.0,0.0
+B,Analisis sumber air,4.0,3.0,7.0,3.0,7.0,0.0,Kritis,0.0,0.0,0.0,0.0,0.0
+C,Desain teknis sistem,5.0,7.0,12.0,7.0,12.0,0.0,Kritis,0.0,0.0,0.0,0.0,0.0
+D,Pengadaan peralatan,8.0,12.0,20.0,15.0,23.0,3.0,Nonkritis,0.0,0.0,-1.0,-1.0,-1.0
+E,Persiapan lahan dan pondasi,6.0,12.0,18.0,12.0,18.0,0.0,Kritis,0.0,0.0,0.0,0.0,0.0
+F,Pembangunan tangki,7.0,18.0,25.0,18.0,25.0,0.0,Kritis,0.0,0.0,0.0,0.0,0.0
+G,Pemasangan panel surya,4.0,20.0,24.0,23.0,27.0,3.0,Nonkritis,0.0,0.0,-1.0,-1.0,-1.0
+H,Pemasangan pompa dan controller,1.0,25.0,26.0,26.0,27.0,1.0,Nonkritis,0.0,-2.0,1.0,-1.0,1.0
+I,Instalasi jaringan perpipaan,5.0,25.0,30.0,25.0,30.0,0.0,Kritis,0.0,0.0,-1.0,-1.0,-1.0
+J,Integrasi sistem kelistrikan,3.0,26.0,29.0,27.0,30.0,1.0,Nonkritis,-2.0,-2.0,-1.0,-1.0,1.0
+K,Pengujian dan commissioning,4.0,30.0,34.0,30.0,34.0,0.0,Kritis,-1.0,-1.0,-1.0,-1.0,0.0
+L,Serah terima proyek,2.0,34.0,36.0,34.0,36.0,0.0,Kritis,-1.0,-1.0,-1.0,-1.0,0.0
+
+PELUANG PER JALUR KRITIS PERT · SKENARIO
+Jalur,Aktivitas,TE,Varians,SD,Z,Peluang
+Jalur 1,A → B → C → E → F → H → J → K → L,37.833333333333336,2.4722222222222223,1.5723301886761007,1.3779972440082664,0.9158979304759096
+Catatan,Hanya ada satu jalur kritis PERT. Nilai ini adalah peluang satu-satunya jalur kritis PERT pada jaringan proyek.

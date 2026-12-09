@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block content %}
+{% with active_step='ubah' %}{% include "_scenario_steps.html" %}{% endwith %}
+
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">SIMULASI · BASELINE TIDAK DIUBAH</div>
+    <h1>{{ scenario.name }}</h1>
+    <p class="subheading">{{ scenario.description or "Atur perubahan durasi dan estimasi untuk skenario ini." }}</p>
+    {% if snapshot_frozen_at %}<p class="snapshot-note">Snapshot dibekukan pada {{ snapshot_frozen_at }}. Nilai efektif diambil dari baseline saat migrasi, bukan kondisi historis saat skenario dibuat.</p>{% endif %}
+    <div class="meta-chips">
+      <span class="meta-chip">Target PERT: {% if target is not none %}{{ target|num(2) }} {{ unit_of(project) }}{% else %}belum ditentukan{% endif %}</span>
+      <span class="meta-chip">Basis: {{ target_meta.target_basis_label }}</span>
+      <span class="meta-chip">Baseline: {{ "%.0f"|format(baseline_cpm.duration) }} {{ unit_of(project) }}</span>
+      <span class="meta-chip">Skenario: {{ "%.0f"|format(cpm.duration) }} {{ unit_of(project) }}</span>
+      <span class="meta-chip">Selesai CPM skenario: {{ target_meta.finish_date or "belum tersedia" }}</span>
+    </div>
+  </div>
+  <div class="heading-actions">
+    <a class="btn btn-light" href="{{ url_for('main.scenario_index', project_id=project.id) }}">Daftar skenario</a><a class="btn btn-light" href="{{ url_for('main.gantt_page', project_id=project.id, scenario=scenario.id) }}">{{ icon("calendar", 16) }} Gantt skenario</a>
+    <a class="btn btn-light" href="{{ url_for('main.pert_page', project_id=project.id, scenario=scenario.id) }}">{{ icon("flask", 16) }} PERT skenario</a>
+    <form method="post" action="{{ url_for('main.scenario_delete', project_id=project.id, scenario_id=scenario.id) }}" data-confirm="Hapus skenario ini? Baseline tidak akan terpengaruh."><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-danger" type="submit">Hapus</button></form>
+  </div>
+</div>
+
+<section class="panel mt-4" id="edit-identitas">
+  <div class="panel-heading"><div><h2>Edit identitas skenario</h2><p>Ubah nama atau catatan tanpa mengubah baseline.</p></div></div>
+  <form method="post" action="{{ url_for('main.scenario_update', project_id=project.id, scenario_id=scenario.id) }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <div class="row g-3">
+      <div class="col-12 col-lg-5">
+        <label class="form-label" for="scenario-name">Nama skenario <span class="required">*</span></label>
+        <input class="form-control" id="scenario-name" name="name" value="{{ scenario.name }}" required maxlength="120">
+      </div>
+      <div class="col-12 col-lg-7">
+        <label class="form-label" for="scenario-description">Catatan simulasi</label>
+        <textarea class="form-control" id="scenario-description" name="description" rows="2">{{ scenario.description or "" }}</textarea>
+      </div>
+    </div>
+    <div class="form-actions mt-3">
+      <span class="form-hint">Nama dan catatan tidak memengaruhi perhitungan.</span>
+      <button class="btn btn-primary" type="submit">Simpan identitas</button>
+    </div>
+  </form>
+</section>
+
+<section class="scenario-summary" aria-labelledby="summary-title">
+  <div class="panel-heading"><div><h2 id="summary-title">Ringkasan perubahan</h2><p>Perbandingan baseline dengan hasil skenario setelah dihitung ulang.</p></div><span class="tag tag-soft">{{ "Jalur kritis berubah" if comparison.critical_paths_changed else "Jalur kritis tetap" }}</span></div>
+  <div class="summary-grid">
+    <article class="summary-card">
+      <span>DURASI PROYEK</span>
+      <strong>{{ "%.0f"|format(baseline_cpm.duration) }} <i>→</i> {{ "%.0f"|format(cpm.duration) }} <small>{{ unit_of(project) }}</small></strong>
+      <em class="{{ 'delta-up' if comparison.duration_delta > 0 else ('delta-down' if comparison.duration_delta < 0 else '') }}">{% if comparison.duration_delta > 0 %}+{% endif %}{{ "%.0f"|format(comparison.duration_delta) }} {{ unit_of(project) }}</em>
+    </article>
+    <article class="summary-card">
+      <span>AKTIVITAS KRITIS</span>
+      <strong>{{ baseline_cpm.critical_activities|length }} <i>→</i> {{ cpm.critical_activities|length }}</strong>
+      <em class="{{ 'delta-up' if comparison.critical_count_delta > 0 else ('delta-down' if comparison.critical_count_delta < 0 else '') }}">{% if comparison.critical_count_delta > 0 %}+{% endif %}{{ comparison.critical_count_delta }} aktivitas</em>
+    </article>
+    <article class="summary-card">
+      <span>JALUR KRITIS</span>
+      <strong>{{ baseline_cpm.critical_paths|length }} <i>→</i> {{ cpm.critical_paths|length }}</strong>
+      <em>{% if comparison.critical_paths_changed %}{{ comparison.critical_paths_added|length }} baru · {{ comparison.critical_paths_removed|length }} hilang{% else %}susunan sama{% endif %}</em>
+    </article>
+    <article class="summary-card">
+      <span>TE PERT</span>
+      <strong>{% if baseline_pert.chosen %}{{ "%.3f"|format(baseline_pert.chosen.te) }}{% else %}—{% endif %} <i>→</i> {% if scenario_pert.chosen %}{{ "%.3f"|format(scenario_pert.chosen.te) }}{% else %}—{% endif %}</strong>
+      <em class="{{ 'delta-up' if scenario_pert.chosen and baseline_pert.chosen and scenario_pert.chosen.te > baseline_pert.chosen.te else ('delta-down' if scenario_pert.chosen and baseline_pert.chosen and scenario_pert.chosen.te < baseline_pert.chosen.te else '') }}">{% if scenario_pert.chosen and baseline_pert.chosen %}{% if scenario_pert.chosen.te > baseline_pert.chosen.te %}+{% endif %}{{ "%.3f"|format(scenario_pert.chosen.te - baseline_pert.chosen.te) }} {{ unit_of(project) }}{% else %}tidak tersedia{% endif %}</em>
+    </article>
+    <article class="summary-card accent">
+      <span>PELUANG ≤ TARGET</span>
+      <strong>{% if baseline_pert.chosen and baseline_pert.chosen.probability is not none %}{{ "%.2f"|format(baseline_pert.chosen.probability * 100) }}%{% else %}—{% endif %} <i>→</i> {% if scenario_pert.chosen and scenario_pert.chosen.probability is not none %}{{ "%.2f"|format(scenario_pert.chosen.probability * 100) }}%{% else %}—{% endif %}</strong>
+      <em>Target global {% if target is not none %}{{ target|num(2) }} {{ unit_of(project) }}{% else %}belum ditentukan{% endif %}</em>
+    </article>
+  </div>
+  {% if comparison.became_critical or comparison.stopped_critical %}
+  <div class="change-lists">
+    {% if comparison.became_critical %}<div><span class="change-label">Menjadi kritis</span>{% for code in comparison.became_critical %}<span class="code-chip">{{ code }}</span>{% endfor %}</div>{% endif %}
+    {% if comparison.stopped_critical %}<div><span class="change-label">Tidak lagi kritis</span>{% for code in comparison.stopped_critical %}<span class="code-chip muted">{{ code }}</span>{% endfor %}</div>{% endif %}
+  </div>
+  {% endif %}
+</section>
+
+<section class="panel mt-4">
+  <div class="panel-heading"><div><h2>Ubah durasi aktivitas</h2><p>Nilai yang berbeda dari baseline disimpan sebagai override khusus skenario.</p></div><span class="tag tag-soft">Satuan {{ unit_of(project) }}</span></div>
+  <form method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <div class="table-toolbar">
+      <div class="search-field">
+        <label class="visually-hidden" for="activity-search">Cari aktivitas</label>
+        <input class="form-control" id="activity-search" type="search" placeholder="Cari kode atau nama aktivitas…" data-activity-search>
+      </div>
+      <button class="btn btn-light btn-sm" type="button" data-reset-baseline>Reset ke baseline</button>
+    </div>
+    <p class="form-hint mb-2" data-search-status aria-live="polite"></p>
+    <div class="table-responsive override-scroll">
+      <table class="table data-table scenario-edit-table">
+        <thead><tr><th>ID / Aktivitas</th><th>CPM</th><th>Optimistis a</th><th>Paling mungkin m</th><th>Pesimistis b</th><th>Slack</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for a in activities %}{% set original=baseline_activities|selectattr('id', 'equalto', a.id)|first %}{% set t=cpm.timings[a.activity_code] %}
+        <tr data-activity-code="{{ a.activity_code }}" data-activity-id="{{ a.id }}" data-search-text="{{ (a.activity_code ~ ' ' ~ a.name)|lower }}">
+          <td><div class="override-name"><span class="code-chip">{{ a.activity_code }}</span><span class="activity-name">{{ a.name }}</span></div></td>
+          <td><input class="form-control form-control-sm compact-number" type="number" step="any" min="0" required aria-label="Durasi CPM untuk {{ a.activity_code }} — {{ a.name }}" name="cpm_{{ a.id }}" value="{{ a.cpm_duration }}" data-field="cpm" data-baseline="{{ original.cpm_duration }}"></td>
+          <td><input class="form-control form-control-sm compact-number" type="number" step="any" min="0" required aria-label="Estimasi optimistis a untuk {{ a.activity_code }} — {{ a.name }}" name="a_{{ a.id }}" value="{{ a.optimistic_a }}" data-field="a" data-baseline="{{ original.optimistic_a }}"></td>
+          <td><input class="form-control form-control-sm compact-number" type="number" step="any" min="0" required aria-label="Estimasi paling mungkin m untuk {{ a.activity_code }} — {{ a.name }}" name="m_{{ a.id }}" value="{{ a.most_likely_m }}" data-field="m" data-baseline="{{ original.most_likely_m }}"></td>
+          <td><input class="form-control form-control-sm compact-number" type="number" step="any" min="0" required aria-label="Estimasi pesimistis b untuk {{ a.activity_code }} — {{ a.name }}" name="b_{{ a.id }}" value="{{ a.pessimistic_b }}" data-field="b" data-baseline="{{ original.pessimistic_b }}"></td>
+          <td>{{ "%.0f"|format(t.slack) }}</td>
+          <td>{% if t.slack == 0 %}<span class="status-critical">Kritis</span>{% else %}<span class="status-normal">Nonkritis</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="form-actions scenario-save"><span class="form-hint">Pastikan setiap aktivitas memenuhi a ≤ m ≤ b.</span><button class="btn btn-primary" type="submit">Simpan & hitung ulang</button></div>
+  </form>
+</section>
+
+<section class="panel mt-4">
+  <div class="panel-heading"><div><h2>Perbandingan jadwal</h2><p>Perubahan waktu mulai/selesai, slack, dan status aktivitas.</p></div></div>
+  <div class="table-responsive"><table class="table data-table"><thead><tr><th>ID</th><th>Baseline ES→EF · LS→LF</th><th>Skenario ES→EF · LS→LF</th><th>Δ ES / EF</th><th>Δ LS / LF</th><th>Δ Slack</th><th>Perubahan status</th></tr></thead><tbody>{% for item in comparison.activities %}{% set base=baseline_cpm.timings[item.id] %}{% set current=cpm.timings[item.id] %}<tr><td><span class="code-chip">{{ item.id }}</span></td><td>{{ "%.0f"|format(base.es) }} → {{ "%.0f"|format(base.ef) }}<span class="schedule-sub">LS {{ "%.0f"|format(base.ls) }} → LF {{ "%.0f"|format(base.lf) }}</span></td><td><strong>{{ "%.0f"|format(current.es) }} → {{ "%.0f"|format(current.ef) }}</strong><span class="schedule-sub">LS {{ "%.0f"|format(current.ls) }} → LF {{ "%.0f"|format(current.lf) }}</span></td><td>{{ "%+.0f"|format(item.es_delta) }} / {{ "%+.0f"|format(item.ef_delta) }}</td><td>{{ "%+.0f"|format(item.ls_delta) }} / {{ "%+.0f"|format(item.lf_delta) }}</td><td>{{ "%+.0f"|format(item.slack_delta) }}</td><td>{% if item.became_critical %}<span class="status-critical">Menjadi kritis</span>{% elif item.stopped_critical %}<span class="status-normal">Tidak lagi kritis</span>{% else %}<span class="muted-cell">—</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  <div class="critical-paths-footer"><strong>Jalur kritis skenario ({{ cpm.critical_path_details|length }})</strong>{% for path in cpm.critical_path_details %}<div>{{ path.activities|join(" → ") }} — {{ "%.2f"|format(path.duration) }} {{ unit_of(project) }}</div>{% endfor %}{% if cpm.critical_path_details %}<p class="path-verification">Terverifikasi: jumlah durasi setiap jalur kritis = {{ "%.2f"|format(cpm.duration) }} {{ unit_of(project) }}, sama dengan durasi total proyek.</p>{% endif %}{% if comparison.most_influential %}<p class="form-hint mb-0">Aktivitas dengan perubahan slack terbesar: <b>{{ comparison.most_influential.id }}</b> ({{ "%+.2f"|format(comparison.most_influential.slack_delta) }} {{ unit_of(project) }}); indikator aktivitas yang paling terpengaruh oleh skenario ini.</p>{% endif %}</div>
+</section>
+
+<section class="panel mt-4">
+  <div class="panel-heading"><div><h2>Probabilitas PERT skenario</h2><p>TE, varians, dan SD dihitung ulang dari a/m/b skenario; jalur kritis PERT ditentukan dari TE. Target mengikuti target global proyek.</p></div><a class="btn btn-light btn-sm" href="{{ url_for('main.pert_page', project_id=project.id, scenario=scenario.id) }}">Buka analisis PERT →</a></div>
+  <div class="form-hint mb-3">{% if target is not none %}Target global proyek: <b>{{ target|num(2) }} {{ unit_of(project) }}</b>{% if target_meta.target_date %} · {{ target_meta.target_date }}{% endif %}.{% else %}Proyek belum memiliki target tanggal; isi target penyelesaian di pengaturan proyek.{% endif %}</div>
+  {% if scenario_pert.chosen %}
+  <div class="comparison-metrics">
+    <div class="comparison-card"><span>TE BASELINE</span><strong>{{ "%.3f"|format(baseline_pert.chosen.te) }} <small>{{ unit_of(project) }}</small></strong></div>
+    <div class="comparison-arrow">→</div>
+    <div class="comparison-card"><span>TE SKENARIO</span><strong>{{ "%.3f"|format(scenario_pert.chosen.te) }} <small>{{ unit_of(project) }}</small></strong></div>
+    <div class="comparison-delta {{ 'delta-up' if scenario_pert.chosen.te > baseline_pert.chosen.te else ('delta-down' if scenario_pert.chosen.te < baseline_pert.chosen.te else '') }}"><span>SELISIH TE</span><strong>{% if scenario_pert.chosen.te > baseline_pert.chosen.te %}+{% endif %}{{ "%.3f"|format(scenario_pert.chosen.te - baseline_pert.chosen.te) }} {{ unit_of(project) }}</strong></div>
+  </div>
+  <div class="probability-result mt-3">
+    <div><span>Varians · SD skenario</span><strong>{{ "%.3f"|format(scenario_pert.chosen.variance) }} <small>· {{ "%.3f"|format(scenario_pert.chosen.sd) }}</small></strong></div>
+    {% if scenario_pert.chosen.probability is not none %}<div class="probability-box"><span>Peluang selesai ≤ {{ "%.2f"|format(scenario_pert.chosen.target) }} {{ unit_of(project) }}</span><strong>{{ "%.2f"|format(scenario_pert.chosen.probability * 100) }}%</strong><small>{% if scenario_pert.chosen.z is not none %}Z = {{ "%.3f"|format(scenario_pert.chosen.z) }} · aproksimasi normal satu jalur{% else %}SD = 0; distribusi tidak memiliki variasi{% endif %}</small></div>{% else %}<div class="form-hint">Target global proyek belum ditentukan; peluang belum dapat dihitung.</div>{% endif %}
+  </div>
+  <div class="critical-paths-footer"><strong>Jalur kritis PERT skenario ({{ scenario_pert.paths|length }}){% if not scenario_pert.critical_paths_match %} · berbeda dari CPM{% endif %}</strong>{% for path in scenario_pert.paths %}<div>{{ path.activities|join(" → ") }} — TE {{ "%.3f"|format(path.te) }} {{ unit_of(project) }}</div>{% else %}<div>Tidak ada jalur kritis.</div>{% endfor %}</div>
+  {% else %}<div class="empty-inline">Belum ada jalur kritis PERT untuk skenario ini.</div>{% endif %}
+</section>
+{% endblock %}

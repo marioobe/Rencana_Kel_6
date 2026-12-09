@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="empty-state error-state">
+  <div class="empty-icon">{{ error.code }}</div>
+  <h2>{{ error.name }}</h2>
+  <p>{{ error.description or "Permintaan tidak dapat diproses. Periksa alamat atau muat ulang halaman." }}</p>
+  <a class="btn btn-primary" href="{{ url_for('main.index') }}">Kembali ke proyek</a>
+</section>
+{% endblock %}

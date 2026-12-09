@@ -1,0 +1,159 @@
+{
+  "project": {
+    "name": "Analisis Perencanaan dan Penjadwalan Proyek Instalasi Pompa Air Tenaga Surya untuk Sistem Irigasi Lahan Pertanian di Wilayah Timor, Nusa Tenggara Timur Menggunakan Metode CPM dan PERT",
+    "description": "Proyek ini merupakan simulasi perencanaan dan penjadwalan instalasi pompa air tenaga surya untuk mendukung sistem irigasi lahan pertanian seluas 5 hektare di Kabupaten Timor Tengah Utara, Nusa Tenggara Timur.\r\n\r\nSistem dirancang menggunakan panel surya sebagai sumber energi untuk mengoperasikan pompa air, dengan komponen pendukung berupa controller, tangki penampungan, jaringan perpipaan, dan distribusi air irigasi.\r\n\r\nData proyek menggunakan asumsi simulasi yang mencakup 12 aktivitas pekerjaan dengan hubungan ketergantungan antaraktivitas. Analisis dilakukan menggunakan metode Critical Path Method (CPM) untuk menentukan jalur kritis dan durasi proyek, serta Program Evaluation and Review Technique (PERT) untuk menghitung estimasi waktu, varians, standar deviasi, dan probabilitas penyelesaian proyek.\r\n\r\nTarget penyelesaian proyek ditetapkan selama 40 hari kerja. Seluruh data durasi dan estimasi waktu merupakan data simulasi untuk keperluan pembelajaran dan analisis akademik.",
+    "case_study": "Perencanaan dan Penjadwalan Proyek Instalasi Pompa Air Tenaga Surya untuk Sistem Irigasi Lahan Pertanian di Kabupaten Timor Tengah Utara, Nusa Tenggara Timur.",
+    "time_unit": "hari",
+    "duration_basis": "hari_kerja",
+    "start_date": "2026-12-02",
+    "target_date": "2027-01-26"
+  },
+  "activities": [
+    {
+      "code": "A",
+      "name": "Survei lokasi",
+      "description": "Pemeriksaan kondisi lokasi proyek, luas lahan pertanian, akses lokasi, dan kondisi geografis.",
+      "cpm_duration": 3.0,
+      "optimistic_a": 2.0,
+      "most_likely_m": 3.0,
+      "pessimistic_b": 4.0,
+      "predecessors": []
+    },
+    {
+      "code": "B",
+      "name": "Analisis sumber air",
+      "description": "Pemeriksaan sumber air, debit air, dan ketersediaan air untuk kebutuhan irigasi.",
+      "cpm_duration": 4.0,
+      "optimistic_a": 3.0,
+      "most_likely_m": 4.0,
+      "pessimistic_b": 5.0,
+      "predecessors": [
+        "A"
+      ]
+    },
+    {
+      "code": "C",
+      "name": "Desain teknis sistem",
+      "description": "Penyusunan desain teknis instalasi pompa, panel surya, tangki, dan jaringan perpipaan",
+      "cpm_duration": 5.0,
+      "optimistic_a": 4.0,
+      "most_likely_m": 5.0,
+      "pessimistic_b": 7.0,
+      "predecessors": [
+        "B"
+      ]
+    },
+    {
+      "code": "D",
+      "name": "Pengadaan peralatan",
+      "description": "Pembelian dan pengadaan panel surya, pompa air, controller, dan komponen pendukung.",
+      "cpm_duration": 8.0,
+      "optimistic_a": 6.0,
+      "most_likely_m": 8.0,
+      "pessimistic_b": 11.0,
+      "predecessors": [
+        "C"
+      ]
+    },
+    {
+      "code": "E",
+      "name": "Persiapan lahan dan pondasi",
+      "description": "Pembersihan lokasi, penyiapan lahan, dan pembangunan pondasi untuk instalasi peralatan.",
+      "cpm_duration": 6.0,
+      "optimistic_a": 4.0,
+      "most_likely_m": 6.0,
+      "pessimistic_b": 8.0,
+      "predecessors": [
+        "C"
+      ]
+    },
+    {
+      "code": "F",
+      "name": "Pembangunan tangki",
+      "description": "Pembangunan dan persiapan tangki penampungan air untuk sistem irigasi",
+      "cpm_duration": 7.0,
+      "optimistic_a": 5.0,
+      "most_likely_m": 7.0,
+      "pessimistic_b": 10.0,
+      "predecessors": [
+        "E"
+      ]
+    },
+    {
+      "code": "G",
+      "name": "Pemasangan panel surya",
+      "description": "Pemasangan struktur penyangga dan panel surya pada lokasi instalasi.",
+      "cpm_duration": 4.0,
+      "optimistic_a": 3.0,
+      "most_likely_m": 4.0,
+      "pessimistic_b": 6.0,
+      "predecessors": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "code": "H",
+      "name": "Pemasangan pompa dan controller",
+      "description": "Instalasi pompa air dan controller sebagai pengendali operasional sistem.",
+      "cpm_duration": 3.0,
+      "optimistic_a": 2.0,
+      "most_likely_m": 3.0,
+      "pessimistic_b": 5.0,
+      "predecessors": [
+        "D",
+        "F"
+      ]
+    },
+    {
+      "code": "I",
+      "name": "Instalasi jaringan perpipaan",
+      "description": "Pemasangan pipa untuk menyalurkan air dari tangki menuju lahan pertanian.",
+      "cpm_duration": 5.0,
+      "optimistic_a": 3.0,
+      "most_likely_m": 5.0,
+      "pessimistic_b": 7.0,
+      "predecessors": [
+        "F"
+      ]
+    },
+    {
+      "code": "J",
+      "name": "Integrasi sistem kelistrikan",
+      "description": "Penghubungan dan integrasi panel surya, controller, dan pompa air.",
+      "cpm_duration": 3.0,
+      "optimistic_a": 2.0,
+      "most_likely_m": 3.0,
+      "pessimistic_b": 5.0,
+      "predecessors": [
+        "G",
+        "H"
+      ]
+    },
+    {
+      "code": "K",
+      "name": "Pengujian dan commissioning",
+      "description": "Pengujian kinerja pompa, aliran air, kelistrikan, dan fungsi keseluruhan sistem irigasi.",
+      "cpm_duration": 4.0,
+      "optimistic_a": 3.0,
+      "most_likely_m": 4.0,
+      "pessimistic_b": 6.0,
+      "predecessors": [
+        "I",
+        "J"
+      ]
+    },
+    {
+      "code": "L",
+      "name": "Serah terima proyek",
+      "description": "Penyelesaian administrasi, dokumentasi, dan serah terima sistem kepada kelompok tani.",
+      "cpm_duration": 2.0,
+      "optimistic_a": 1.0,
+      "most_likely_m": 2.0,
+      "pessimistic_b": 3.0,
+      "predecessors": [
+        "K"
+      ]
+    }
+  ]
+}

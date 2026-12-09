@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_gantt_chart.html" import gantt_chart %}
+{% block content %}
+{% with active_step='gantt', scenario=selected_scenario %}{% include "_scenario_steps.html" %}{% endwith %}
+
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">VISUALISASI JADWAL</div>
+    <h1>Gantt Chart</h1>
+    <p class="subheading">Posisi batang mengikuti ES dan EF hasil perhitungan, bukan penempatan manual.</p>
+    <div class="meta-chips">
+      <span class="meta-chip">{{ activities|length }} aktivitas</span>
+      <span class="meta-chip">Durasi {{ "%.0f"|format(cpm.duration) }} {{ unit_of(project) }}</span>
+      <span class="meta-chip">{{ cpm.critical_activities|length }} aktivitas kritis</span>
+      <span class="meta-chip">Basis {{ target_meta.target_basis_label }}</span>
+      {% if target is not none %}<span class="meta-chip">Target {{ target|num(0) }} {{ unit_of(project) }}</span>{% endif %}
+      {% if selected_scenario %}<span class="meta-chip accent">{{ selected_scenario.name }}</span>{% else %}<span class="meta-chip">Baseline</span>{% endif %}
+    </div>
+  </div>
+  <div class="heading-actions no-print">
+    <form method="get" class="inline-select"><label class="visually-hidden" for="scenario-select">Jadwal yang ditampilkan</label><select id="scenario-select" name="scenario" class="form-select" onchange="this.form.submit()"><option value="" {% if not selected_scenario %}selected{% endif %}>Baseline</option>{% for s in scenarios %}<option value="{{ s.id }}" {% if selected_scenario and s.id == selected_scenario.id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></form>
+    <a class="btn btn-light" href="{{ url_for('main.network_page', project_id=project.id) }}">Jaringan kerja</a>
+    <a class="btn btn-light no-print" href="{{ url_for('main.gantt_export_csv', project_id=project.id, scenario=selected_scenario.id) if selected_scenario else url_for('main.gantt_export_csv', project_id=project.id) }}">Ekspor CSV</a>
+    <a class="btn btn-light no-print" href="{{ url_for('main.gantt_export_xlsx', project_id=project.id, scenario=selected_scenario.id) if selected_scenario else url_for('main.gantt_export_xlsx', project_id=project.id) }}">Ekspor Excel</a>
+    <button class="btn btn-primary no-print" type="button" onclick="window.print()">{{ icon("print", 16) }} Cetak / PDF</button>
+  </div>
+</div>
+{% if selected_scenario %}<div class="scenario-banner">Menampilkan skenario <strong>{{ selected_scenario.name }}</strong> · <a href="{{ url_for('main.gantt_page', project_id=project.id) }}">Kembali ke baseline</a></div>{% endif %}
+
+<section class="panel gantt-panel">
+  <div class="panel-heading">
+    <div><h2>Jadwal aktivitas</h2><p>{{ activities|length }} aktivitas <span class="dot-sep">·</span> total durasi {{ "%.0f"|format(cpm.duration) }} {{ unit_of(project) }}{% if selected_scenario %} · baseline {{ "%.0f"|format(baseline_cpm.duration) }} {{ unit_of(project) }}{% endif %}</p></div>
+    <div class="heading-actions no-print">
+      <select class="form-select gantt-filter" id="gantt-filter" aria-label="Filter aktivitas"><option value="all">Semua aktivitas</option><option value="critical">Kritis saja</option><option value="normal">Nonkritis saja</option></select>
+    </div>
+  </div>
+  {% if activities %}
+  {% if selected_scenario %}
+  <div class="gantt-compare">
+    {{ gantt_chart(baseline_activities, baseline_cpm, project, max_days, "Baseline", target) }}
+    {{ gantt_chart(activities, cpm, project, max_days, "Skenario · " ~ selected_scenario.name, target) }}
+  </div>
+  {% else %}
+  {{ gantt_chart(activities, cpm, project, max_days, "Baseline", target) }}
+  {% endif %}
+  {% else %}<div class="empty-inline">Jadwal akan muncul setelah aktivitas ditambahkan.</div>{% endif %}
+</section>
+<div class="gantt-footnote"><span>i</span><p>Setiap aktivitas memakai ES/EF CPM (Finish-to-Start). Bar merah menunjukkan slack nol pada jadwal terpilih. Skala memakai {{ target_meta.target_basis_label }}{% if target is not none %}; garis putus-putus menandai target {{ target|num(0) }} {{ unit_of(project) }}{% endif %}.{% if selected_scenario %} Kedua chart memakai skala waktu yang sama agar perbandingan adil.{% endif %}</p></div>
+
+<section class="panel mt-4 gantt-schedule">
+  <div class="panel-heading"><div><h2>Tabel jadwal{% if selected_scenario %} skenario{% endif %}</h2><p>Urutan, durasi, ES/EF/LS/LF, slack, dan status dari perhitungan yang sama dengan Gantt.</p></div><span class="tag tag-soft">{{ activities|length }} aktivitas</span></div>
+  {% if activities %}<div class="table-responsive"><table class="table data-table"><thead><tr><th>No</th><th>ID</th><th>Aktivitas</th><th>Predecessor</th><th>Durasi</th><th>ES</th><th>EF</th><th>LS</th><th>LF</th><th>Slack</th><th>Status</th></tr></thead><tbody>
+  {% for a in activities %}{% set t=cpm.timings[a.activity_code] %}<tr class="{{ 'critical-row' if t.slack == 0 else '' }}"><td>{{ loop.index }}</td><td><span class="code-chip">{{ a.activity_code }}</span></td><td class="activity-name">{{ a.name }}</td><td>{{ a.predecessors|join(", ") if a.predecessors else "—" }}</td><td>{{ "%.2f"|format(a.cpm_duration) }} {{ unit_of(project) }}</td><td>{{ "%.2f"|format(t.es) }}</td><td>{{ "%.2f"|format(t.ef) }}</td><td>{{ "%.2f"|format(t.ls) }}</td><td>{{ "%.2f"|format(t.lf) }}</td><td>{{ "%.2f"|format(t.slack) }}</td><td>{% if t.slack == 0 %}<span class="status-critical">Kritis</span>{% else %}<span class="status-normal">Nonkritis</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty-inline">Belum ada jadwal untuk ditampilkan.</div>{% endif %}
+</section>
+{% endblock %}

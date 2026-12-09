@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+{% with active_step='pert', scenario=selected_scenario %}{% include "_scenario_steps.html" %}{% endwith %}
+<div class="page-heading"><div><div class="eyebrow">ANALISIS ESTIMASI · PERT</div><h1>Estimasi probabilistik</h1><p class="subheading">Rentang durasi dan peluang target dihitung dari jalur kritis yang dibentuk ulang menggunakan expected time (TE).</p><div class="meta-chips"><span class="meta-chip">Target PERT: {% if target is not none %}{{ target|num(2) }} {{ unit_of(project) }}{% else %}belum ditentukan{% endif %}</span><span class="meta-chip">Basis: {{ target_meta.target_basis_label }}</span><span class="meta-chip">TE proyek: {{ "%.3f"|format(pert.project_te) }} {{ unit_of(project) }}</span>{% if selected_scenario %}<span class="meta-chip accent">{{ selected_scenario.name }}</span>{% else %}<span class="meta-chip">Baseline</span>{% endif %}</div></div><div class="heading-actions"><form method="get" class="inline-select"><label class="visually-hidden" for="scenario-select">Skenario yang dianalisis</label><select id="scenario-select" name="scenario" class="form-select" onchange="this.form.submit()"><option value="" {% if not selected_scenario %}selected{% endif %}>Baseline</option>{% for s in scenarios %}<option value="{{ s.id }}" {% if selected_scenario and s.id == selected_scenario.id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select><input type="hidden" name="path" value="{{ path_index }}"></form></div></div>
+{% if selected_scenario %}<div class="scenario-banner">Menampilkan skenario <strong>{{ selected_scenario.name }}</strong> · <a href="{{ url_for('main.pert_page', project_id=project.id) }}">Kembali ke baseline</a></div>{% endif %}
+<section class="panel formula-panel"><div class="formula-title"><span class="formula-icon">∿</span><div><strong>Rumus PERT</strong><small>Perhitungan presisi penuh; pembulatan hanya untuk tampilan.</small></div></div><div class="formula-items"><span><b>TE</b> = (a + 4m + b) / 6</span><span><b>Varians</b> = ((b − a) / 6)²</span><span><b>SD</b> = √varians</span><span><b>Z</b> = (target − TE jalur) / SD jalur</span></div></section>
+{% if pert.probability_mode == 'per_path' %}<div class="warning-note mt-3"><strong>Peluang per jalur kritis, bukan peluang jaringan</strong><p>{{ pert.probability_note }} Tidak ada penjumlahan, perkalian, atau perataan antarjalur pada halaman ini.</p></div>{% endif %}
+<section class="panel mt-4"><div class="panel-heading"><div><h2>Perbandingan jalur kritis CPM vs PERT</h2><p>CPM memakai durasi deterministik; PERT memakai TE. Jalur dapat berubah ketika estimasi a/m/b menggeser durasi relatif.</p></div>{% if pert.critical_paths_match %}<span class="tag tag-soft">Jalur sama</span>{% else %}<span class="status-critical">Jalur berbeda</span>{% endif %}</div>
+<div class="comparison-metrics"><div class="comparison-card"><span>DURASI CPM</span><strong>{{ "%.3f"|format(cpm.duration) }} <small>{{ unit_of(project) }}</small></strong><small>{{ pert.cpm_paths|length }} jalur kritis</small></div><div class="comparison-arrow">→</div><div class="comparison-card"><span>TE PROYEK (PERT)</span><strong>{{ "%.3f"|format(pert.project_te) }} <small>{{ unit_of(project) }}</small></strong><small>{{ pert.paths|length }} jalur kritis PERT</small></div><div class="comparison-delta {{ 'delta-up' if pert.duration_difference > 0 else ('delta-down' if pert.duration_difference < 0 else '') }}"><span>SELISIH TE − CPM</span><strong>{% if pert.duration_difference > 0 %}+{% endif %}{{ "%.3f"|format(pert.duration_difference) }} {{ unit_of(project) }}</strong></div></div>
+<div class="table-responsive mt-3"><table class="table data-table"><thead><tr><th>Dasar</th><th>Jalur kritis</th><th>Durasi CPM</th><th>TE PERT</th></tr></thead><tbody>{% for path in pert.cpm_paths %}<tr><td><span class="tag tag-soft">CPM</span></td><td>{{ path.activities|join(" → ") }}</td><td>{{ "%.3f"|format(path.duration) }} {{ unit_of(project) }}</td><td>—</td></tr>{% endfor %}{% for path in pert.paths %}<tr><td><span class="status-critical">PERT</span></td><td>{{ path.activities|join(" → ") }}</td><td>—</td><td>{{ "%.3f"|format(path.te) }} {{ unit_of(project) }}</td></tr>{% endfor %}</tbody></table></div>
+{% if not pert.critical_paths_match %}<p class="form-hint mb-0">Jalur PERT yang tidak ada di CPM: {% for path in pert.pert_only_paths %}{{ path|join(" → ") }}{% if not loop.last %}; {% endif %}{% else %}—{% endfor %}. Jalur CPM yang tidak lagi kritis pada PERT: {% for path in pert.cpm_only_paths %}{{ path|join(" → ") }}{% if not loop.last %}; {% endif %}{% else %}—{% endfor %}.</p>{% endif %}
+</section>
+<div class="pert-layout mt-4"><section class="panel"><div class="panel-heading"><div><h2>Peluang per jalur kritis</h2><p>Pilih satu jalur kritis sebagai dasar estimasi distribusi normal. Nilai tidak digabung antarjalur.</p></div></div>
+{% if pert.paths %}
+<form method="get" class="target-form" data-auto-submit>{% if selected_scenario %}<input type="hidden" name="scenario" value="{{ selected_scenario.id }}">{% endif %}<div class="mb-3"><label class="form-label" for="path">Jalur kritis PERT</label><select class="form-select" id="path" name="path">{% for path in pert.paths %}<option value="{{ loop.index0 }}" {% if loop.index0 == path_index %}selected{% endif %}>Jalur {{ loop.index }} · {{ path.activities|join(" → ") }}</option>{% endfor %}</select></div>{% if project_target is none %}<div class="mb-3"><label class="form-label" for="target">Target penyelesaian (sementara)</label><div class="input-group"><input class="form-control" id="target" name="target" type="number" min="0" step="any" value="{{ target if target is not none else '' }}" placeholder="Isi angka target"><span class="input-group-text">{{ unit_of(project) }}</span></div><div class="form-hint">Proyek belum memiliki target tanggal. Target manual ini hanya untuk analisis dan tidak dipakai laporan sampai tanggal proyek diisi.</div></div>{% else %}<div class="form-hint mb-3">Target global proyek: <b>{{ target|num(2) }} {{ unit_of(project) }}</b>{% if target_meta.target_date %} · {{ target_meta.target_date }}{% endif %}. Target mengikuti pengaturan proyek.</div>{% endif %}<button class="btn btn-primary" type="submit">Hitung probabilitas</button></form>
+{% if pert.chosen %}<div class="probability-result"><div><span>TE jalur terpilih</span><strong>{{ "%.3f"|format(pert.chosen.te) }} <small>{{ unit_of(project) }}</small></strong></div><div><span>Varians · SD jalur</span><strong>{{ "%.3f"|format(pert.chosen.variance) }} <small>· {{ "%.3f"|format(pert.chosen.sd) }}</small></strong></div>{% if pert.chosen.probability is not none %}<div class="probability-box"><span>Peluang selesai ≤ {{ "%.2f"|format(pert.chosen.target) }} {{ unit_of(project) }}</span><strong>{{ "%.2f"|format(pert.chosen.probability * 100) }}%</strong><small>{% if pert.chosen.z is not none %}Z = {{ "%.3f"|format(pert.chosen.z) }} · aproksimasi normal satu jalur{% else %}SD = 0; distribusi tidak memiliki variasi{% endif %}</small></div>{% endif %}</div>{% endif %}
+{% else %}<div class="empty-inline">Belum ada jalur kritis. Periksa data aktivitas dan dependensi.</div>{% endif %}
+</section>
+<section class="panel mt-4 probability-paths">
+  <div class="panel-heading"><div><h2>Peluang per jalur kritis</h2><p>{{ pert.probability_note }}</p></div>{% if pert.probability_mode == 'per_path' %}<span class="tag tag-soft">{{ pert.path_probabilities|length }} jalur kritis</span>{% elif pert.probability_mode == 'single_path' %}<span class="tag tag-soft">satu-satunya jalur kritis PERT</span>{% endif %}</div>
+  {% if pert.path_probabilities %}
+  <div class="table-responsive"><table class="table data-table"><thead><tr><th>Jalur</th><th>Aktivitas</th><th>TE</th><th>Varians</th><th>SD</th><th>Z</th><th>Peluang</th></tr></thead><tbody>{% for path in pert.path_probabilities %}<tr{% if loop.index0 == path_index %} class="critical-row"{% endif %}><td>Jalur {{ loop.index }}</td><td>{{ path.activities|join(" → ") }}</td><td>{{ "%.3f"|format(path.te) }} {{ unit_of(project) }}</td><td>{{ "%.3f"|format(path.variance) }}</td><td>{{ "%.3f"|format(path.sd) }}</td><td>{% if path.z is not none %}{{ "%.3f"|format(path.z) }}{% else %}—{% endif %}</td><td>{% if path.probability is not none %}{{ "%.2f"|format(path.probability * 100) }}%{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  {% if pert.probability_mode == 'per_path' %}<p class="fine-print mb-0">Setiap baris dihitung terpisah dari aktivitas pada jalurnya sendiri. Tidak ada penjumlahan antarjalur, dan angka ini bukan peluang penyelesaian seluruh jaringan proyek.</p>{% else %}<p class="fine-print mb-0">Hanya ada satu jalur kritis PERT, sehingga tidak ada penggabungan antarjalur yang perlu dilakukan.</p>{% endif %}
+  {% else %}<div class="empty-inline">Belum ada jalur kritis PERT untuk dihitung.</div>{% endif %}
+</section>
+<section class="panel"><div class="panel-heading"><div><h2>Estimasi per jalur kritis</h2><p>Varians hanya dijumlahkan di sepanjang jalur yang ditampilkan.</p></div></div>{% for path in pert.paths %}<div class="pert-path-item"><span class="path-number">{{ "%02d"|format(loop.index) }}</span><div><div class="path-label">JALUR {{ loop.index }}</div><div class="path-codes">{{ path.activities|join(" → ") }}</div><div class="path-stats">TE <b>{{ "%.3f"|format(path.te) }}</b> {{ unit_of(project) }} <span>·</span> Varians <b>{{ "%.3f"|format(path.variance) }}</b> <span>·</span> SD <b>{{ "%.3f"|format(path.sd) }}</b></div></div></div>{% else %}<div class="empty-inline">Tidak ada jalur untuk dihitung.</div>{% endfor %}</section></div>
+<section class="panel mt-4"><div class="panel-heading"><div><h2>Estimasi aktivitas</h2><p>Optimistis (a), paling mungkin (m), dan pesimistis (b) dalam {{ unit_of(project) }}.</p></div></div>
+{% if activities %}<div class="table-responsive"><table class="table data-table pert-audit-table"><thead><tr><th>ID / Aktivitas</th><th>a</th><th>m</th><th>b</th><th>Substitusi TE → hasil</th><th>Substitusi varians → hasil</th></tr></thead><tbody>{% for row in manual_pert.activity_rows %}<tr><td><span class="code-chip">{{ row.code }}</span> <span class="activity-name">{{ row.name }}</span></td><td>{{ "%.3f"|format(row.a) }}</td><td>{{ "%.3f"|format(row.m) }}</td><td>{{ "%.3f"|format(row.b) }}</td><td><code>{{ row.te_formula }}</code></td><td><code>{{ row.variance_formula }}</code></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-inline">Tambahkan aktivitas terlebih dahulu.</div>{% endif %}
+</section>
+<section class="panel mt-4 calculation-audit">
+  <div class="panel-heading"><div><h2>Agregasi manual jalur kritis</h2><p>Jumlah TE dan varians hanya untuk aktivitas pada jalur terpilih; cabang kritis alternatif tidak dijumlahkan silang.</p></div></div>
+  {% for path in manual_pert.paths %}
+  <details class="calculation-step pert-path-audit" {% if loop.index0 == manual_pert.selected_path %}open{% endif %}>
+    <summary><span class="path-number">{{ "%02d"|format(loop.index) }}</span><span class="calculation-title">Jalur {{ loop.index }}</span><span class="calculation-result">TE {{ "%.3f"|format(path.te) }} · Varians {{ "%.3f"|format(path.variance) }} · SD {{ "%.3f"|format(path.sd) }}</span></summary>
+    <div class="calculation-body">
+      <div><span class="audit-label">JALUR</span><code>{{ path.activities|join(" → ") }}</code></div>
+      <div><span class="audit-label">TE JALUR = JUMLAH TE AKTIVITAS</span><code>TE jalur = {{ path.te_expression }} = {{ "%.6f"|format(path.te) }} {{ unit_of(project) }}</code></div>
+      <div><span class="audit-label">VARIANS JALUR = JUMLAH VARIANS AKTIVITAS</span><code>Varians jalur = {{ path.variance_expression }} = {{ "%.6f"|format(path.variance) }} {{ unit_of(project) }}²</code></div>
+      <div><span class="audit-label">STANDAR DEVIASI JALUR</span><code>{{ path.sd_formula }} {{ unit_of(project) }}</code></div>
+      {% if path.z_formula %}<div><span class="audit-label">Z-SCORE UNTUK TARGET {{ "%.3f"|format(path.target) }} HARI</span><code>{{ path.z_formula }}</code></div>{% endif %}
+      {% if path.probability_formula %}<div><span class="audit-label">PROBABILITAS NORMAL STANDAR</span><code>{{ path.probability_formula }} — aproksimasi satu jalur</code></div>{% endif %}
+    </div>
+  </details>
+  {% else %}<div class="empty-inline">Belum ada jalur kritis untuk diagregasi.</div>{% endfor %}
+</section>
+<section class="panel distribution-panel" aria-labelledby="distribution-heading">
+  <div class="panel-heading">
+    <div><h2 id="distribution-heading">Distribusi penyelesaian jalur terpilih</h2><p>Kurva normal menggunakan TE dan SD jalur pilihan. Area arsiran menunjukkan P(T ≤ target).</p></div>
+    {% if pert.chosen and pert.chosen.probability is not none %}<span class="probability-chip">Peluang {{ "%.2f"|format(pert.chosen.probability * 100) }}%</span>{% endif %}
+  </div>
+  {% if distribution_chart.available %}
+  <div class="distribution-chart-wrap">
+    <svg class="distribution-svg" viewBox="0 0 {{ distribution_chart.width }} {{ distribution_chart.height }}" role="img" aria-labelledby="pert-chart-title pert-chart-description">
+      <title id="pert-chart-title">Kurva distribusi normal PERT untuk jalur {{ path_index + 1 }}</title>
+      <desc id="pert-chart-description">Kurva berpusat pada TE {{ "%.3f"|format(distribution_chart.mean) }} {{ unit_of(project) }} dengan standar deviasi {{ "%.3f"|format(distribution_chart.sd) }} {{ unit_of(project) }}. Area berwarna menunjukkan probabilitas selesai paling lambat {{ "%.2f"|format(distribution_chart.target) }} {{ unit_of(project) }}, yaitu {{ "%.2f"|format(distribution_chart.probability * 100) }} persen.</desc>
+      <defs>
+        <linearGradient id="probability-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8fea76" stop-opacity=".34"/><stop offset="100%" stop-color="#8fea76" stop-opacity=".06"/></linearGradient>
+      </defs>
+      {% for tick in distribution_chart.ticks %}
+      <line class="distribution-grid" x1="{{ tick.x }}" y1="{{ distribution_chart.plot_top }}" x2="{{ tick.x }}" y2="{{ distribution_chart.plot_bottom }}"/>
+      {% endfor %}
+      <path class="distribution-area" d="{{ distribution_chart.area_path }}"/>
+      <line class="distribution-mean" x1="{{ distribution_chart.ticks[2].x }}" y1="{{ distribution_chart.plot_top }}" x2="{{ distribution_chart.ticks[2].x }}" y2="{{ distribution_chart.plot_bottom }}"/>
+      <path class="distribution-curve" d="{{ distribution_chart.curve_path }}"/>
+      <line class="distribution-target" x1="{{ distribution_chart.marker_x }}" y1="{{ distribution_chart.plot_top }}" x2="{{ distribution_chart.marker_x }}" y2="{{ distribution_chart.plot_bottom }}"/>
+      <circle cx="{{ distribution_chart.marker_x }}" cy="{{ distribution_chart.marker_y }}" r="4.4" fill="#f16b6b" stroke="#181818" stroke-width="2"/>
+      <line class="distribution-axis" x1="{{ distribution_chart.plot_left }}" y1="{{ distribution_chart.plot_bottom }}" x2="{{ distribution_chart.plot_right }}" y2="{{ distribution_chart.plot_bottom }}"/>
+      <line class="distribution-axis" x1="{{ distribution_chart.plot_left }}" y1="{{ distribution_chart.plot_top }}" x2="{{ distribution_chart.plot_left }}" y2="{{ distribution_chart.plot_bottom }}"/>
+      {% for tick in distribution_chart.ticks %}
+      <line class="distribution-axis" x1="{{ tick.x }}" y1="{{ distribution_chart.plot_bottom }}" x2="{{ tick.x }}" y2="{{ distribution_chart.plot_bottom + 4 }}"/>
+      <text class="distribution-tick" x="{{ tick.x }}" y="{{ distribution_chart.plot_bottom + 19 }}">{{ tick.label }}</text>
+      {% endfor %}
+      <text class="distribution-annotation" x="{{ distribution_chart.marker_x }}" y="{{ distribution_chart.plot_top + 12 }}" text-anchor="{{ 'end' if distribution_chart.marker_x > distribution_chart.plot_right - 90 else 'start' }}">
+        Target {{ distribution_chart.target_day_label }} {{ unit_of(project) }} · Z={{ "%.3f"|format(distribution_chart.target_z) }}
+      </text>
+      <text class="distribution-axis-title" x="{{ (distribution_chart.plot_left + distribution_chart.plot_right) / 2 }}" y="{{ distribution_chart.height - 8 }}" text-anchor="middle">Durasi penyelesaian ({{ unit_of(project) }})</text>
+      <text class="distribution-axis-title" transform="translate(15 {{ (distribution_chart.plot_top + distribution_chart.plot_bottom) / 2 }}) rotate(-90)" text-anchor="middle">Kepadatan normal</text>
+    </svg>
+  </div>
+  <div class="distribution-legend">
+    <span><i class="legend-swatch"></i>Area peluang sampai target</span>
+    <span><i class="legend-line"></i>Distribusi PERT jalur terpilih</span>
+    <span><i class="legend-line target"></i>Target {{ "%.2f"|format(distribution_chart.target) }} {{ unit_of(project) }}</span>
+    <span><i class="legend-line mean"></i>TE {{ "%.3f"|format(distribution_chart.mean) }} {{ unit_of(project) }}</span>
+  </div>
+  {% if not distribution_chart.marker_in_range %}<p class="distribution-note">Target berada di luar rentang visual z = {{ "%.1f"|format(distribution_chart.z_min) }} sampai {{ "%.1f"|format(distribution_chart.z_max) }}. Penanda ditempatkan pada batas grafik; peluang numerik di atas tetap dihitung dari backend untuk target sebenarnya.</p>{% endif %}
+  {% elif distribution_chart.point_mass %}
+  <div class="point-mass-note">{{ distribution_chart.reason }} Nilai peluang ditentukan secara deterministik berdasarkan posisi target terhadap TE.</div>
+  {% else %}
+  <div class="empty-inline">{{ distribution_chart.reason }}</div>
+  {% endif %}
+</section>
+<p class="fine-print">Interpretasi: CPM menggunakan durasi deterministik yang ditetapkan kelompok; PERT menggunakan estimasi a/m/b. Karena itu durasi CPM dan TE PERT dapat berbeda. Probabilitas adalah pendekatan PERT, bukan kepastian.</p>
+{% endblock %}
