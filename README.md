@@ -15,7 +15,7 @@
 
 | Folder | Isi |
 |---|---|
-| `01_Laporan_Akhir/` | Makalah 5 BAB DOCX + PDF (18 halaman, cover logo Unimor, style template) |
+| `01_Laporan_Akhir/` | Makalah 5 BAB DOCX + PDF (21 halaman, cover logo Unimor, style template) |
 | `02_Slide/` | Slide PPTX + PDF |
 | `03_Aplikasi/` | Source ZIP + requirements + cara menjalankan |
 | `04_Data_Proyek/` | Data JSON, workbook manual, ekspor CSV/XLSX |
