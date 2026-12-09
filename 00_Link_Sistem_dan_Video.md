@@ -4,6 +4,7 @@
 - **Link sistem:** `[ISI LINK PYTHONANYWHERE]`
 - **Link video:** `[ISI LINK GOOGLE DRIVE]`
 - **Folder Google Drive:** `[ISI LINK FOLDER GOOGLE DRIVE]`
+- **Repository GitHub:** https://github.com/marioobe/Rencana_Kel_6
 
 ## Anggota
 
