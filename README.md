@@ -1,7 +1,8 @@
 # UAS TPS — Kelompok 6
 
 **Repository:** https://github.com/marioobe/Rencana_Kel_6  
-**Link sistem (setelah deploy):** https://marioobe.pythonanywhere.com
+**Link sistem:** https://marioobe.pythonanywhere.com/projects/5  
+**Folder Google Drive:** https://drive.google.com/drive/folders/1liz373zDaGeEbpC5h0Zns3DuGgL-HGvh
 
 **Mata kuliah:** Teknik Pemodelan dan Simulasi  
 **Kelas:** Semester VD  
@@ -30,7 +31,7 @@
 
 File penting di root:
 
-- `00_Link_Sistem_dan_Video.pdf` — isi link sistem/video setelah tersedia.
+- `00_Link_Sistem_dan_Video.pdf` — link sistem dan folder Drive; video ada di subfolder `03_Video`.
 - `05_Google_Drive_Checklist.md` — langkah upload dan sharing Drive.
 - `HIDUPKAN_SERVER.bat` dan `MATIKAN_SERVER.bat` — start/stop server lokal.
 - `03_Aplikasi/Deploy_PythonAnywhere.zip` — paket siap upload ke PythonAnywhere,
@@ -58,6 +59,6 @@ Buka `http://127.0.0.1:5001`. Jika database belum ada, ekstrak
 ## Catatan
 
 - Cover laporan sudah memakai Program Studi Teknologi Informasi, Fakultas Pertanian, Sains dan Kesehatan, Universitas Timor.
-- Link sistem dan video masih placeholder sampai deploy dan rekaman selesai.
+- Link sistem sudah aktif; video demo tinggal direkam dan diunggah ke subfolder Drive `03_Video`.
 - Source code di ZIP tidak menyertakan `.venv`; instal dependency dari `requirements.txt`.
 - Panduan deploy: `08_Deploy_PythonAnywhere/DEPLOY_PYTHONANYWHERE.md`.

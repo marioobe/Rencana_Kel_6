@@ -4,8 +4,8 @@
 **Durasi target:** 7–10 menit  
 **Format:** rekaman layar 1920×1080 + narasi suara  
 **Aplikasi:** Rencana — Project Scheduling Studio  
-**Link sistem:** `[ISI LINK PYTHONANYWHERE]`  
-**Link video:** `[ISI LINK GOOGLE DRIVE]`
+**Link sistem:** https://marioobe.pythonanywhere.com/projects/5  
+**Link video:** folder Drive (subfolder 03_Video): https://drive.google.com/drive/folders/1liz373zDaGeEbpC5h0Zns3DuGgL-HGvh
 
 ---
 
