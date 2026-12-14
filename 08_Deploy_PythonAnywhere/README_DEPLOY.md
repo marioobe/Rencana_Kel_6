@@ -32,10 +32,17 @@ Lalu di dashboard PythonAnywhere:
 2. Source code: `/home/marioobe/rencana`
 3. Virtualenv: `/home/marioobe/.virtualenvs/rencana`
 4. WSGI configuration file: tempel isi `wsgi.py`
-5. Static files: `/static/` → `/home/marioobe/rencana/app/static`
-6. **Reload**
+5. Ganti `APP_PASSWORD` dengan kata sandi kelompok; ganti `SECRET_KEY` dengan nilai acak
+6. Static files: `/static/` → `/home/marioobe/rencana/app/static`
+7. **Reload**
 
 Buka:
+
+```text
+https://marioobe.pythonanywhere.com/
+```
+
+Masukkan kata sandi kelompok, lalu buka:
 
 ```text
 https://marioobe.pythonanywhere.com/projects/5

@@ -16,7 +16,7 @@
 **Narasi:**
 > Selamat pagi/siang. Kami dari Kelompok 6 TPS, mata kuliah Teknik Pemodelan dan Simulasi. Video ini mendemonstrasikan aplikasi Rencana untuk perencanaan dan penjadwalan proyek instalasi pompa air tenaga surya menggunakan CPM, PERT, Gantt Chart, diagram AON, dan simulasi skenario. Anggota kelompok: Benitrianus Nahak, Maria Yuliana Nesi, Mario Baatista Spanyola Obe, dan Simson Handrianus Tnesi.
 
-**Aksi:** Tampilkan dashboard Proyek #5.
+**Aksi:** Buka link sistem, masukkan kata sandi kelompok, lalu tampilkan dashboard Proyek #5.
 
 ---
 

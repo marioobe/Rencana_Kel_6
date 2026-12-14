@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#181818" />
+  <title>Masuk — Rencana</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}" />
+</head>
+<body class="auth-body">
+  <main class="auth-shell">
+    <section class="auth-card" aria-labelledby="login-title">
+      <div class="auth-brand">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span class="brand-copy"><strong>Rencana</strong><small>Kelompok 6 TPS</small></span>
+      </div>
+
+      <div class="auth-heading">
+        <span class="eyebrow">AKSES TERBATAS</span>
+        <h1 id="login-title">Masuk ke aplikasi</h1>
+        <p>Masukkan kata sandi kelompok untuk membuka Rencana.</p>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="auth-messages" aria-live="polite">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form class="auth-form" method="post" action="{{ url_for('main.login') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="next" value="{{ next_url or '' }}" />
+        <div class="mb-3">
+          <label class="form-label" for="password">Kata sandi</label>
+          <input
+            class="form-control"
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            autofocus
+            required
+            placeholder="Masukkan kata sandi kelompok"
+          />
+        </div>
+        <button class="btn btn-primary auth-submit" type="submit">Masuk</button>
+      </form>
+
+      <p class="auth-foot">Teknik Pemodelan dan Simulasi · Universitas Timor</p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,14 +1,20 @@
 import csv
+import hashlib
+import hmac
 import io
 import secrets
 import sqlite3
 import math
+import threading
+import time
 from datetime import datetime, timezone
 from functools import wraps
 
 from flask import (
-    Blueprint, Response, abort, flash, redirect, render_template, request, session, url_for,
+    Blueprint, Response, abort, current_app, flash, redirect, render_template,
+    request, session, url_for,
 )
+from werkzeug.security import check_password_hash
 
 from .db import ACTIVITIES, get_db, snapshot_marker
 from .services.calculation_audit import build_cpm_audit, build_pert_audit
@@ -29,6 +35,106 @@ from .units import (
 )
 
 bp = Blueprint("main", __name__)
+
+LOGIN_WINDOW_SECONDS = 600
+LOGIN_MAX_ATTEMPTS = 5
+LOGIN_LOCK_SECONDS = 600
+
+
+def _auth_material():
+    return (
+        current_app.config.get("APP_PASSWORD_HASH")
+        or current_app.config.get("APP_PASSWORD")
+        or ""
+    )
+
+
+def _auth_enabled():
+    return bool(_auth_material())
+
+
+def _auth_fingerprint():
+    material = _auth_material()
+    if not material:
+        return ""
+    return hashlib.sha256(material.encode("utf-8")).hexdigest()[:16]
+
+
+def _login_state():
+    state = current_app.extensions.setdefault("login_attempts", {})
+    lock = current_app.extensions.setdefault("login_attempts_lock", threading.Lock())
+    return state, lock
+
+
+def _client_ip():
+    forwarded = request.headers.get("X-Forwarded-For", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.remote_addr or "unknown"
+
+
+def _login_locked(ip):
+    state, lock = _login_state()
+    now = time.monotonic()
+    with lock:
+        record = state.get(ip)
+        if not record:
+            return False
+        if record["locked_until"] > now:
+            return True
+        if now - record["first"] > LOGIN_WINDOW_SECONDS:
+            state.pop(ip, None)
+        return False
+
+
+def _record_login_failure(ip):
+    state, lock = _login_state()
+    now = time.monotonic()
+    with lock:
+        record = state.get(ip)
+        if not record or now - record["first"] > LOGIN_WINDOW_SECONDS:
+            record = {"first": now, "count": 0, "locked_until": 0.0}
+        record["count"] += 1
+        if record["count"] >= LOGIN_MAX_ATTEMPTS:
+            record["locked_until"] = now + LOGIN_LOCK_SECONDS
+        state[ip] = record
+
+
+def _clear_login_failures(ip):
+    state, lock = _login_state()
+    with lock:
+        state.pop(ip, None)
+
+
+def _verify_password(candidate):
+    password_hash = current_app.config.get("APP_PASSWORD_HASH") or ""
+    if password_hash:
+        try:
+            return check_password_hash(password_hash, candidate)
+        except (ValueError, TypeError):
+            return False
+    expected = current_app.config.get("APP_PASSWORD") or ""
+    return bool(expected) and hmac.compare_digest(candidate, expected)
+
+
+def _safe_next(value):
+    if value and value.startswith("/") and not value.startswith("//"):
+        if not value.startswith("/login"):
+            return value
+    return url_for("main.index")
+
+
+@bp.before_app_request
+def require_login():
+    if not _auth_enabled():
+        return None
+    if request.endpoint in {"main.login", "static"}:
+        return None
+    if session.get("authenticated") and session.get("auth_fingerprint") == _auth_fingerprint():
+        return None
+    if session.get("authenticated"):
+        session.clear()
+    return redirect(url_for("main.login", next=request.full_path.rstrip("?")))
 
 
 @bp.before_app_request
@@ -515,6 +621,41 @@ def activity_form_data(project_id, existing=None):
         "predecessor_ids": [code_to_id[x] for x in selected_codes],
         "predecessor_codes": selected_codes,
     }
+
+
+@bp.route("/login", methods=["GET", "POST"])
+def login():
+    if not _auth_enabled():
+        return redirect(url_for("main.index"))
+    if session.get("authenticated") and session.get("auth_fingerprint") == _auth_fingerprint():
+        return redirect(url_for("main.index"))
+    next_url = request.values.get("next", "")
+    if request.method == "POST":
+        ip = _client_ip()
+        if _login_locked(ip):
+            flash("Terlalu banyak percobaan. Coba lagi sekitar 10 menit.", "danger")
+            return render_template("login.html", next_url=next_url, page_title="Masuk"), 429
+        password = request.form.get("password", "")
+        if _verify_password(password):
+            session.clear()
+            session["authenticated"] = True
+            session["auth_fingerprint"] = _auth_fingerprint()
+            session.permanent = True
+            _clear_login_failures(ip)
+            return redirect(_safe_next(next_url))
+        _record_login_failure(ip)
+        flash("Kata sandi salah.", "danger")
+        return render_template("login.html", next_url=next_url, page_title="Masuk"), 401
+    return render_template("login.html", next_url=next_url, page_title="Masuk")
+
+
+@bp.post("/logout")
+def logout():
+    session.clear()
+    if not _auth_enabled():
+        return redirect(url_for("main.index"))
+    flash("Anda telah keluar.", "info")
+    return redirect(url_for("main.login"))
 
 
 @bp.get("/")

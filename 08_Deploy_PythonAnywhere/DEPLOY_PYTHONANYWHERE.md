@@ -81,10 +81,36 @@ pip install -r requirements.txt
 2. Hapus seluruh isi default.
 3. Tempel isi `08_Deploy_PythonAnywhere/wsgi.py`.
 4. Ganti `SECRET_KEY` dengan nilai acak, misalnya hasil `python -c "import secrets; print(secrets.token_hex(32))"`.
-5. Pastikan `USERNAME = "marioobe"` dan `PROJECT = "/home/marioobe/rencana"`.
-6. Simpan.
+5. Ganti `APP_PASSWORD` dengan kata sandi pilihan kelompok. Untuk cara hash, lihat bagian **5. Aktifkan login**.
+6. Pastikan `USERNAME = "marioobe"`, `PROJECT = "/home/marioobe/rencana"`, dan `SESSION_COOKIE_SECURE = "true"`.
+7. Simpan.
 
-## 5. Static files
+## 5. Aktifkan login
+
+Login aktif jika `APP_PASSWORD` atau `APP_PASSWORD_HASH` diisi.
+
+**Cara mudah:**
+
+```python
+os.environ.setdefault("APP_PASSWORD", "PASSWORD_PILIHAN_ANDA")
+```
+
+**Cara hash (disarankan):**
+
+```bash
+python -c "from werkzeug.security import generate_password_hash; print(generate_password_hash('PASSWORD_PILIHAN_ANDA'))"
+```
+
+Lalu di WSGI:
+
+```python
+os.environ["APP_PASSWORD_HASH"] = "hasil-hash-tadi"
+```
+
+Hapus atau kosongkan `APP_PASSWORD` jika memakai hash. Jangan gunakan
+`SECRET_KEY` contoh; sesi login bergantung pada nilai itu.
+
+## 6. Static files
 
 Pada bagian **Static files**, tambahkan:
 
@@ -92,12 +118,17 @@ Pada bagian **Static files**, tambahkan:
 |---|---|
 | `/static/` | `/home/marioobe/rencana/app/static` |
 
-## 6. Reload dan uji
+## 7. Reload dan uji
 
 Klik **Reload**, lalu buka:
 
 ```text
 https://marioobe.pythonanywhere.com/
+```
+
+Halaman akan meminta kata sandi kelompok. Setelah login, buka:
+
+```text
 https://marioobe.pythonanywhere.com/projects/5
 ```
 
@@ -117,7 +148,7 @@ Yang harus terlihat:
 - Tiga skenario: **S1 D+3**, **S2 F+3**, **S3 H-2**.
 - CPM baseline 37 hari, TE 37,833333, target 40 hari.
 
-## 7. Jika terjadi error
+## 8. Jika terjadi error
 
 Buka **Web → Log files**:
 
@@ -134,7 +165,7 @@ Penyebab umum:
 | CSS tidak muncul | Mapping static `/static/` belum ditambahkan. |
 | `DisallowedHost` | Pastikan web app memakai domain `marioobe.pythonanywhere.com`. |
 
-## 8. Catatan
+## 9. Catatan
 
 - Jangan upload `.venv` dari Windows; virtualenv dibuat ulang di PythonAnywhere.
 - Jangan set `DEBUG=true` di produksi.

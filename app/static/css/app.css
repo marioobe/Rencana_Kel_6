@@ -1088,3 +1088,33 @@ textarea:focus-visible, summary:focus-visible {
   .scenario-card-actions form .btn { width: 100%; }
   .scenario-card-metrics { grid-template-columns: 1fr; }
 }
+
+/* Login aplikasi */
+.auth-body {
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 520px at 12% 0%, rgba(143, 234, 118, .10), transparent 60%),
+    radial-gradient(700px 520px at 92% 100%, rgba(201, 211, 74, .07), transparent 60%),
+    var(--color-canvas);
+}
+.auth-shell { display: grid; min-height: 100vh; place-items: center; padding: 1.5rem; }
+.auth-card {
+  width: min(100%, 27rem);
+  padding: 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+.auth-brand { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.6rem; }
+.auth-heading .eyebrow { display: block; margin-bottom: .45rem; }
+.auth-heading h1 { margin: 0; color: var(--color-text); font-size: 1.35rem; font-weight: 750; letter-spacing: -.03em; }
+.auth-heading p { margin: .45rem 0 0; color: var(--color-text-secondary); font-size: .82rem; line-height: 1.55; }
+.auth-messages { margin-top: 1rem; }
+.auth-form { margin-top: 1.3rem; }
+.auth-submit { width: 100%; min-height: 2.85rem; }
+.auth-foot { margin: 1.35rem 0 0; color: var(--color-text-muted); font-size: .68rem; line-height: 1.5; text-align: center; }
+.logout-form { display: inline; margin: 0; }
+.logout-button { border: 0; padding: 0; background: transparent; font: inherit; cursor: pointer; }
+.logout-button:hover { background: transparent; }
+

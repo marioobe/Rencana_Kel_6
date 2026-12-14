@@ -2,6 +2,7 @@
 
 **Repository:** https://github.com/marioobe/Rencana_Kel_6  
 **Link sistem:** https://marioobe.pythonanywhere.com/projects/5  
+**Login sistem:** kata sandi kelompok (diatur di WSGI PythonAnywhere)  
 **Folder Google Drive:** https://drive.google.com/drive/folders/1liz373zDaGeEbpC5h0Zns3DuGgL-HGvh
 
 **Mata kuliah:** Teknik Pemodelan dan Simulasi  
@@ -59,6 +60,8 @@ Buka `http://127.0.0.1:5001`. Jika database belum ada, ekstrak
 ## Catatan
 
 - Cover laporan sudah memakai Program Studi Teknologi Informasi, Fakultas Pertanian, Sains dan Kesehatan, Universitas Timor.
-- Link sistem sudah aktif; video demo tinggal direkam dan diunggah ke subfolder Drive `03_Video`.
+- Link sistem sudah aktif dan dilindungi kata sandi kelompok.
+- Video demo tinggal direkam dan diunggah ke subfolder Drive `03_Video`.
 - Source code di ZIP tidak menyertakan `.venv`; instal dependency dari `requirements.txt`.
+- Update login untuk situs yang sudah jalan: `08_Deploy_PythonAnywhere/UPDATE_LOGIN.md`.
 - Panduan deploy: `08_Deploy_PythonAnywhere/DEPLOY_PYTHONANYWHERE.md`.

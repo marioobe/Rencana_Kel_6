@@ -134,6 +134,12 @@
             {% if project is defined and project %}
             <a class="topbar-project-link" href="{{ url_for('main.index') }}">{{ icon("layers", 16) }}<span>Semua proyek</span></a>
             {% endif %}
+            {% if session.get('authenticated') %}
+            <form class="logout-form" method="post" action="{{ url_for('main.logout') }}">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
+              <button class="topbar-project-link logout-button" type="submit">{{ icon("logout", 16) }}<span>Keluar</span></button>
+            </form>
+            {% endif %}
           </div>
         </header>
 
