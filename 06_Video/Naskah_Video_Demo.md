@@ -1,6 +1,8 @@
 # Naskah Video Demonstrasi UAS
 ## Kelompok 6 TPS — Teknik Pemodelan dan Simulasi
 
+> Versi pembagian peran 4 orang tersedia di `Naskah_Video_4_Orang.pdf`.
+
 **Durasi target:** 7–10 menit  
 **Format:** rekaman layar 1920×1080 + narasi suara  
 **Aplikasi:** Rencana — Project Scheduling Studio  
