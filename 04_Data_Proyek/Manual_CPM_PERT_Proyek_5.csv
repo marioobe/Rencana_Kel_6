@@ -1,0 +1,9 @@
+PETUNJUK PENGGUNAAN;;;;;;;;
+;;;;;;;;
+1. Ubah data hanya pada sheet DATA AKTIVITAS (durasi, a, m, b).;;;;;;;;
+2. Sheet CPM, PERT, JALUR KRITIS, KALENDER, GANTT CHART, dan DIAGRAM mengambil data dari sheet tersebut melalui formula.;;;;;;;;
+3. Warna merah menandai aktivitas dan dependensi pada jalur kritis.;;;;;;;;
+4. Sheet VALIDASI membandingkan hasil formula Excel dengan output web.;;;;;;;;
+"5. Diagram AON adalah gambar snapshot saat file dibuat; tabel simpul dan panah di bawahnya tetap terhubung ke formula CPM.";;;;;;;;
+6. Basis hari kerja: Senin-Jumat, tanpa libur nasional. Target inklusif.;;;;;;;;
+"7. Blok S1/S2/S3 pada workbook statis berasal dari salinan database demo; baseline identik dengan data live.";;;;;;;;

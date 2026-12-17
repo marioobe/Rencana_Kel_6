@@ -1,9 +1,9 @@
 # Link Sistem dan Video
 ## Kelompok 6 TPS
 
-- **Link sistem:** `[ISI LINK PYTHONANYWHERE]`
-- **Link video:** `[ISI LINK GOOGLE DRIVE]`
-- **Folder Google Drive:** `[ISI LINK FOLDER GOOGLE DRIVE]`
+- **Link sistem:** https://marioobe.pythonanywhere.com/projects/5
+- **Link video:** https://youtu.be/flFERZQ7gVY
+- **Folder Google Drive:** https://drive.google.com/drive/folders/1liz373zDaGeEbpC5h0Zns3DuGgL-HGvh
 - **Repository GitHub:** https://github.com/marioobe/Rencana_Kel_6
 
 ## Anggota
@@ -18,6 +18,6 @@
 ## Cara akses
 
 1. Buka link sistem di browser.
-2. Putar video dari Google Drive.
-3. Jika link sistem belum aktif, gunakan video demonstrasi dan panduan `03_Aplikasi/CARA_MENJALANKAN.md`.
+2. Tonton video demonstrasi melalui tautan YouTube di atas.
+3. Jika link sistem belum aktif, gunakan video demonstrasi dan panduan di folder Google Drive kelompok, yaitu folder 03_Aplikasi.
 4. Pastikan folder Drive dibagikan sebagai **Anyone with the link — Viewer**.
