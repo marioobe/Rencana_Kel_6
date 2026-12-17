@@ -6,7 +6,7 @@ Lingkungan: Python 3.12, Flask, SQLite, Bootstrap 5.3.3 lokal, Microsoft Edge he
 
 ## 0. Pembaruan target hari kerja (2 Desember 2026)
 
-- Suite `unittest` terbaru: **88 tests, OK**.
+- Suite `unittest` terbaru: **98 tests, OK**.
 - Migrasi aditif `projects.duration_basis` berhasil; Proyek #5 menjadi `hari_kerja`.
 - Golden case Proyek #5: target 40 hari kerja; CPM 37; TE 37,833333; varians 2,472222; SD 1,572330; peluang target 91,59%; selesai CPM 2027-01-21.
 - Target 40 hari kalender (2027-01-11) hanya memuat 29 hari kerja; tidak sebanding dengan CPM 37 hari kerja.
@@ -28,7 +28,7 @@ python -B -m unittest discover -s tests -v
 Hasil:
 
 ```text
-Ran 88 tests
+Ran 98 tests
 OK
 ```
 
@@ -204,7 +204,7 @@ Perubahan aditif pada snapshot skenario, deduplikasi tampilan, dan peluang per j
 
 | Pemeriksaan | Perintah | Hasil |
 |---|---|---|
-| Suite lengkap (unittest) | `python -B -m unittest discover -s tests` | `Ran 88 tests ... OK` |
+| Suite lengkap (unittest) | `python -B -m unittest discover -s tests` | `Ran 98 tests ... OK` |
 | Suite lengkap (pytest) | `python -B -m pytest tests -q` | tidak dijalankan pada audit ini; pytest tidak tersedia di environment |
 | Verifikasi halaman + ekspor pada salinan DB | `python -B tools/verify_pages.py --project 5` | seluruh pemeriksaan LULUS |
 | PDF Gantt + laporan (Edge headless) | `python -m pip install -r requirements-tools.txt` lalu `python -B tools/render_pdfs.py --project 5 --scenario <id>` | baseline 2 + 10 halaman; S1/S2/S3 3 + 10 halaman; tanpa halaman kosong/batang terpotong; 15 bagian laporan; PDF S1 2027-01-21, S2 2027-01-26, S3 2027-01-20 |
@@ -238,7 +238,7 @@ Bukti visual: `screenshots/gantt-skenario-9.pdf` dan `screenshots/laporan-skenar
 - PDF baseline/S1/S2/S3: **10 halaman** masing-masing; tanpa halaman kosong.
 - AON memakai layout kompak agar terbaca saat cetak; node/panah kritis tetap merah.
 - `tools/verify_pages.py --project 5` dan varian skenario: **SEMUA PEMERIKSAAN LULUS**.
-- Unit test: **88 tests, OK**.
+- Unit test: **98 tests, OK**.
 
 ## 10. Manajemen skenario (9 Desember 2026)
 
@@ -248,5 +248,5 @@ Bukti visual: `screenshots/gantt-skenario-9.pdf` dan `screenshots/laporan-skenar
 - Nama dan catatan skenario dapat diedit; durasi/a/m/b tetap dapat diedit; hapus tersedia di daftar dan detail.
 - Baseline tetap 12 aktivitas/15 dependensi; penghapusan skenario tidak menyentuh baseline.
 - Teks footer, brand subtitle, dan sidebar footer menjadi **Kelompok 6 TPS**.
-- Unit test: **88 tests, OK**; audit viewport 1920/1366/768/390 tidak menemukan overflow halaman.
+- Unit test: **98 tests, OK**; audit viewport 1920/1366/768/390 tidak menemukan overflow halaman.
 
